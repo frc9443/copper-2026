@@ -8,6 +8,7 @@
 package frc.robot;
 
 import static frc.robot.subsystems.vision.VisionConstants.*;
+import static frc.robot.Constants.IntakeConstants.*;
 
 import com.pathplanner.lib.auto.AutoBuilder;
 import edu.wpi.first.math.controller.PIDController;
@@ -95,8 +96,11 @@ public class RobotContainer {
                 drive::addVisionMeasurement,
                 new VisionIOLimelight(camera0Name, drive::getRotation),
                 new VisionIOLimelight(camera1Name, drive::getRotation));
-        // Intake: Kraken belts on CAN 20/21, SPARK MAX spool on CAN 26
-        intake = new Intake(new SpoolIOReal(26), new BeltsIOReal(20, 21));
+        // Intake: Kraken belts on CAN 20/21, Kraken spool on CAN 26 (canbus and DIO port TBD)
+        intake =
+            new Intake(
+                new SpoolIOReal(kSpoolCanId, kIntakeCanbus, kSpoolLimitSwitchDioPort),
+                new BeltsIOReal(kOuterBeltCanId, kInnerBeltCanId, kIntakeCanbus));
         // vision =
         // new Vision(
         // demoDrive::addVisionMeasurement,

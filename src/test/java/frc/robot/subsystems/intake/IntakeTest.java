@@ -12,14 +12,15 @@ public class IntakeTest {
     BeltsIOSim beltsSim = new BeltsIOSim();
     Intake intake = new Intake(spoolSim, beltsSim);
 
-    // Ensure spool is retracted initially
+    // SpoolIOSim starts fully retracted
     intake.periodic();
     assertFalse(intake.isExtended(), "Intake should start retracted in sim");
 
     // Try to ingest while retracted
     intake.ingest(1.0);
     // Belts sim should not run
-    assertEquals(0.0, beltsSim.getMotorOutput(), 1e-6, "Belts should not spin while retracted");
+    assertEquals(
+        0.0, beltsSim.getOuterMotorOutput(), 1e-6, "Belts should not spin while retracted");
   }
 
   @Test
@@ -28,13 +29,16 @@ public class IntakeTest {
     BeltsIOSim beltsSim = new BeltsIOSim();
     Intake intake = new Intake(spoolSim, beltsSim);
 
-    // Extend the spool in sim
-    spoolSim.setOpenLoop(1.0);
+    // Force spool to the extended state in the sim
+    spoolSim.simForceExtended();
     intake.periodic(); // update inputs so intake sees extended
     assertTrue(intake.isExtended(), "Intake should report extended after spool sim extension");
 
     // Ingest should run now
     intake.ingest(0.8);
-    assertEquals(0.8, beltsSim.getMotorOutput(), 1e-6, "Belts should spin when extended");
+    assertEquals(
+        0.8, beltsSim.getOuterMotorOutput(), 1e-6, "Outer belt should spin when extended");
+    assertEquals(
+        0.8, beltsSim.getInnerMotorOutput(), 1e-6, "Inner belt should spin when extended");
   }
 }

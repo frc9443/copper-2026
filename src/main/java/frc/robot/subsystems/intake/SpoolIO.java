@@ -7,6 +7,10 @@
 
 package frc.robot.subsystems.intake;
 
+import static edu.wpi.first.units.Units.*;
+
+import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Voltage;
 import org.littletonrobotics.junction.AutoLog;
 
 /** IO interface for the intake retract spool (driven by a single motor). */
@@ -14,17 +18,17 @@ public interface SpoolIO {
   @AutoLog
   public static class SpoolIOInputs {
     public boolean connected = false;
-    public boolean extended = false; // whether the spool reports extended
-    public double appliedVolts = 0.0;
-    public double currentAmps = 0.0;
+    public boolean fullyRetracted = false;
+    public Voltage appliedVolts = Volts.of(0);
+    public Current currentAmps = Amps.of(0);
   }
 
   /** Update the set of loggable inputs. */
   public default void updateInputs(SpoolIOInputs inputs) {}
 
-  /** Run the spool motor open-loop. Positive extends, negative retracts. */
-  public default void setOpenLoop(double output) {}
+  /** Extend the intake by setting the motor to Coast mode (spring extends it). */
+  public default void extend() {}
 
-  /** Stop the spool motor. */
-  public default void stop() {}
+  /** Retract the intake by running the motor inward until the limit switch activates. */
+  public default void retract() {}
 }

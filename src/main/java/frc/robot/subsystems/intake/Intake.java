@@ -21,37 +21,41 @@ public class Intake extends SubsystemBase {
     beltsIO.updateInputs(beltsInputs);
   }
 
-  /** Returns true when the intake is extended. */
+  /** Returns true when the intake is not fully retracted. */
   @AutoLogOutput
   public boolean isExtended() {
-    return spoolInputs.extended;
+    return !spoolInputs.fullyRetracted;
   }
 
-  /** Command the spool to extend (open-loop positive). */
+  /** Command the spool to extend (Coast mode – spring pushes intake out). */
   public void extend() {
-    spoolIO.setOpenLoop(1.0);
+    spoolIO.extend();
   }
 
-  /** Command the spool to retract (open-loop negative). */
+  /** Command the spool to retract (motor reels in until limit switch activates). */
   public void retract() {
     // Stop belts before retracting for safety
     beltsIO.stop();
-    spoolIO.setOpenLoop(-1.0);
+    spoolIO.retract();
   }
 
-  /** Run the ingest belts. Will not run if the intake is retracted. */
-  public void ingest(double speed) {
-    // Prevent ingest while retracted
-    if (!spoolInputs.extended) {
+  /** Run the ingest belts at independent speeds. Will not run if the intake is fully retracted. */
+  public void ingest(double outerSpeed, double innerSpeed) {
+    if (spoolInputs.fullyRetracted) {
       beltsIO.stop();
       return;
     }
-    beltsIO.setOpenLoop(speed);
+    beltsIO.setOpenLoop(outerSpeed, innerSpeed);
   }
 
-  /** Stop belts and spool motors. */
+  /** Run the ingest belts at the same speed. Will not run if the intake is fully retracted. */
+  public void ingest(double speed) {
+    ingest(speed, speed);
+  }
+
+  /** Stop belts and coast the spool (allowing the spring to extend the intake). */
   public void stop() {
     beltsIO.stop();
-    spoolIO.stop();
+    spoolIO.extend();
   }
 }
