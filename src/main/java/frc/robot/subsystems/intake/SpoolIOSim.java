@@ -1,38 +1,101 @@
 package frc.robot.subsystems.intake;
 
-/** Simple simulated implementation of {@link SpoolIO}. */
+import static edu.wpi.first.units.Units.*;
+
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.system.plant.LinearSystemId;
+import edu.wpi.first.wpilibj.simulation.DCMotorSim;
+
+/** Simulated implementation of {@link SpoolIO} using a DCMotorSim. */
 public class SpoolIOSim implements SpoolIO {
-  private final SpoolIOInputs inputs = new SpoolIOInputs();
-  private double motorOutput = 0.0;
+  /** Motor rotations required to fully retract or extend the intake. */
+  private static final double RETRACT_ROTATIONS = 20.0;
+
+  /** Voltage applied during active extension (must match SpoolIOReal.EXTEND_VOLTS). */
+  private static final double EXTEND_VOLTS = 3.0;
+
+  private static final DCMotor SPOOL_MOTOR = DCMotor.getNeoVortex(1);
+  private static final double SPOOL_MOI = 0.001; // kg*m^2
+  private static final double SPOOL_GEAR_RATIO = 1.0;
+
+  private final DCMotorSim spoolSim;
+
+  private boolean extending = false;
+  private boolean retracting = false;
+  private double extensionStartRotations = 0.0;
+  private double retractionStartRotations = 0.0;
+  private boolean fullyRetracted = true; // starts retracted
+  private boolean fullyExtended = false;
+
+  public SpoolIOSim() {
+    spoolSim =
+        new DCMotorSim(
+            LinearSystemId.createDCMotorSystem(SPOOL_MOTOR, SPOOL_MOI, SPOOL_GEAR_RATIO),
+            SPOOL_MOTOR);
+  }
 
   @Override
   public void updateInputs(SpoolIOInputs inputs) {
-    // Simple sim: if motor output > 0.2 then consider extended, < -0.2 retracted
+    double dtSeconds = 0.02;
+
+    if (retracting && !fullyRetracted) {
+      spoolSim.setInputVoltage(-6.0);
+      spoolSim.update(dtSeconds);
+      double rotations =
+          Math.abs(spoolSim.getAngularPositionRad() / (2.0 * Math.PI) - retractionStartRotations);
+      if (rotations >= RETRACT_ROTATIONS) {
+        fullyRetracted = true;
+        fullyExtended = false;
+        retracting = false;
+        spoolSim.setInputVoltage(0.0);
+      }
+    } else if (extending && !fullyExtended) {
+      spoolSim.setInputVoltage(EXTEND_VOLTS);
+      spoolSim.update(dtSeconds);
+      double rotations =
+          Math.abs(spoolSim.getAngularPositionRad() / (2.0 * Math.PI) - extensionStartRotations);
+      if (rotations >= RETRACT_ROTATIONS) {
+        fullyExtended = true;
+        fullyRetracted = false;
+        extending = false;
+        spoolSim.setInputVoltage(0.0);
+      }
+    } else {
+      spoolSim.setInputVoltage(0.0);
+      spoolSim.update(dtSeconds);
+    }
+
     inputs.connected = true;
-    inputs.appliedVolts = motorOutput * 12.0;
-    if (motorOutput > 0.2) {
-      inputs.extended = true;
-    } else if (motorOutput < -0.2) {
-      inputs.extended = false;
+    inputs.fullyRetracted = fullyRetracted;
+    inputs.fullyExtended = fullyExtended;
+    inputs.spoolPosition = Rotations.of(spoolSim.getAngularPositionRad() / (2.0 * Math.PI));
+    inputs.appliedVolts = Volts.of(spoolSim.getInputVoltage());
+    inputs.currentAmps = Amps.of(Math.abs(spoolSim.getCurrentDrawAmps()));
+  }
+
+  @Override
+  public void extend() {
+    if (!fullyExtended && !extending) {
+      extending = true;
+      retracting = false;
+      extensionStartRotations = spoolSim.getAngularPositionRad() / (2.0 * Math.PI);
     }
   }
 
   @Override
-  public void setOpenLoop(double output) {
-    motorOutput = Math.max(-1.0, Math.min(1.0, output));
+  public void retract() {
+    if (!fullyRetracted && !retracting) {
+      retracting = true;
+      extending = false;
+      retractionStartRotations = spoolSim.getAngularPositionRad() / (2.0 * Math.PI);
+    }
   }
 
-  @Override
-  public void stop() {
-    motorOutput = 0.0;
-  }
-
-  // Package-visible helpers for tests
-  double getMotorOutput() {
-    return motorOutput;
-  }
-
-  boolean isExtended() {
-    return motorOutput > 0.2;
+  // Package-visible helper for tests: immediately set the spool to the extended state
+  void simForceExtended() {
+    fullyRetracted = false;
+    fullyExtended = true;
+    extending = false;
+    retracting = false;
   }
 }

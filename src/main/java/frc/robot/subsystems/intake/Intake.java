@@ -21,35 +21,39 @@ public class Intake extends SubsystemBase {
     beltsIO.updateInputs(beltsInputs);
   }
 
-  /** Returns true when the intake is extended. */
+  /** Returns true when the intake is fully extended (confirmed by the extended limit switch). */
   @AutoLogOutput
   public boolean isExtended() {
-    return spoolInputs.extended;
+    return spoolInputs.fullyExtended;
   }
 
-  /** Command the spool to extend (open-loop positive). */
+  /** Command the spool to extend by actively unspooling at a controlled rate. */
   public void extend() {
-    spoolIO.setOpenLoop(1.0);
+    spoolIO.extend();
   }
 
-  /** Command the spool to retract (open-loop negative). */
+  /** Command the spool to retract (motor reels in until limit switch activates). */
   public void retract() {
     // Stop belts before retracting for safety
     beltsIO.stop();
-    spoolIO.setOpenLoop(-1.0);
+    spoolIO.retract();
   }
 
-  /** Run the ingest belts. Will not run if the intake is retracted. */
-  public void ingest(double speed) {
-    // Prevent ingest while retracted
-    if (!spoolInputs.extended) {
+  /** Run the ingest belts at independent speeds. Will not run if the intake is fully retracted. */
+  public void ingest(double outerSpeed, double innerSpeed) {
+    if (!spoolInputs.fullyExtended) {
       beltsIO.stop();
       return;
     }
-    beltsIO.setOpenLoop(speed);
+    beltsIO.setOpenLoop(outerSpeed, innerSpeed);
   }
 
-  /** Stop belts and spool motors. */
+  /** Run the ingest belts at the same speed. Will not run if the intake is fully retracted. */
+  public void ingest(double speed) {
+    ingest(speed, speed);
+  }
+
+  /** Stop belts and halt any active spool movement, holding position in brake mode. */
   public void stop() {
     beltsIO.stop();
     spoolIO.stop();

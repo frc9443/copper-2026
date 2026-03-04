@@ -1,44 +1,81 @@
 package frc.robot.subsystems.intake;
 
-import com.revrobotics.spark.SparkLowLevel.MotorType;
-import com.revrobotics.spark.SparkMax;
+import static edu.wpi.first.units.Units.*;
 
-/** Real hardware implementation of {@link SpoolIO} using REV Spark Max. */
+import com.revrobotics.REVLibError;
+import com.revrobotics.spark.SparkBase.PersistMode;
+import com.revrobotics.spark.SparkBase.ResetMode;
+import com.revrobotics.spark.SparkFlex;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.SparkRelativeEncoder;
+import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+import com.revrobotics.spark.config.SparkFlexConfig;
+import edu.wpi.first.math.filter.Debouncer;
+import edu.wpi.first.wpilibj.DigitalInput;
+
+/** Real hardware implementation of {@link SpoolIO} using a REV Vortex (SparkFlex) device. */
 public class SpoolIOReal implements SpoolIO {
-  private final SparkMax motor;
-  private double lastOutput = 0.0;
+  /** Voltage applied to wind the spool in during retraction. */
+  private static final double RETRACT_VOLTS = 6.0;
+
+  /**
+   * Voltage applied to slowly unspool during extension. Should be slightly less than the voltage
+   * the spring would produce if unresisted, determined experimentally.
+   */
+  private static final double EXTEND_VOLTS = 3.0;
+
+  private final SparkFlex motor;
+  private final SparkRelativeEncoder encoder;
+  private final DigitalInput retractLimitSwitch;
+  private final DigitalInput extendLimitSwitch;
+  private final Debouncer connectedDebounce = new Debouncer(0.5, Debouncer.DebounceType.kFalling);
 
   /**
    * Create a Spool IO.
    *
-   * @param canId CAN ID for the SPARK MAX controlling the spool.
+   * @param canId CAN ID for the SparkFlex controlling the spool
+   * @param retractDioPort RoboRIO DIO port for the fully-retracted limit switch
+   * @param extendDioPort RoboRIO DIO port for the fully-extended limit switch
    */
-  public SpoolIOReal(int canId) {
-    // Use the SparkLowLevel MotorType enum to construct a SparkMax for a brushless motor.
-    motor = new SparkMax(canId, MotorType.kBrushless);
+  public SpoolIOReal(int canId, int retractDioPort, int extendDioPort) {
+    motor = new SparkFlex(canId, MotorType.kBrushless);
+    encoder = motor.getEncoder();
+    retractLimitSwitch = new DigitalInput(retractDioPort);
+    extendLimitSwitch = new DigitalInput(extendDioPort);
+
+    var config = new SparkFlexConfig();
+    config.idleMode(IdleMode.kBrake);
+    config.inverted(false);
+    motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
   }
 
   @Override
   public void updateInputs(SpoolIOInputs inputs) {
-    inputs.connected = true;
-    // SparkMax API provides get() for last set value
-    try {
-      lastOutput = motor.get();
-    } catch (Throwable t) {
-      // If API differs, keep lastOutput as last commanded value
+    inputs.connected = connectedDebounce.calculate(motor.getLastError() == REVLibError.kOk);
+    inputs.fullyRetracted = retractLimitSwitch.get();
+    inputs.fullyExtended = extendLimitSwitch.get();
+    inputs.spoolPosition = Rotations.of(encoder.getPosition());
+    inputs.appliedVolts = Volts.of(motor.getAppliedOutput() * motor.getBusVoltage());
+    inputs.currentAmps = Amps.of(motor.getOutputCurrent());
+
+    // Safety: stop motor when either limit switch triggers
+    if (inputs.fullyRetracted || inputs.fullyExtended) {
+      motor.stopMotor();
     }
-    inputs.appliedVolts = lastOutput * 12.0;
   }
 
   @Override
-  public void setOpenLoop(double output) {
-    lastOutput = Math.max(-1.0, Math.min(1.0, output));
-    motor.set(lastOutput);
+  public void extend() {
+    motor.setVoltage(EXTEND_VOLTS); // Actively unspool at a controlled rate
+  }
+
+  @Override
+  public void retract() {
+    motor.setVoltage(-RETRACT_VOLTS);
   }
 
   @Override
   public void stop() {
-    lastOutput = 0.0;
     motor.stopMotor();
   }
 }
