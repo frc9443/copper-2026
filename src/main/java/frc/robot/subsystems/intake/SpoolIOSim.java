@@ -14,7 +14,7 @@ public class SpoolIOSim implements SpoolIO {
   /** Motor rotations required to fully retract the intake. */
   private static final double RETRACT_ROTATIONS = 20.0;
 
-  private static final DCMotor SPOOL_MOTOR = DCMotor.getKrakenX60Foc(1);
+  private static final DCMotor SPOOL_MOTOR = DCMotor.getNeoVortex(1);
   private static final double SPOOL_MOI = 0.001; // kg*m^2
   private static final double SPOOL_GEAR_RATIO = 1.0;
 

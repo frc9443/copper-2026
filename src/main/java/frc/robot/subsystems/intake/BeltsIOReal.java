@@ -55,7 +55,12 @@ public class BeltsIOReal implements BeltsIO {
     innerCurrent = innerMotor.getStatorCurrent();
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        50.0, outerVelocity, outerAppliedVolts, outerCurrent, innerVelocity, innerAppliedVolts,
+        50.0,
+        outerVelocity,
+        outerAppliedVolts,
+        outerCurrent,
+        innerVelocity,
+        innerAppliedVolts,
         innerCurrent);
     ParentDevice.optimizeBusUtilizationForAll(outerMotor, innerMotor);
   }

@@ -37,7 +37,7 @@ public final class Constants {
     // CAN ID for the spool motor
     public static final int kSpoolCanId = 26;
 
-    // CAN bus name for intake motors (TBD – update when wiring is confirmed)
+    // CAN bus name for belt motors (TBD – update when wiring is confirmed)
     public static final String kIntakeCanbus = "canivore";
 
     // RoboRIO DIO port for the spool fully-retracted limit switch (TBD)

@@ -36,9 +36,7 @@ public class IntakeTest {
 
     // Ingest should run now
     intake.ingest(0.8);
-    assertEquals(
-        0.8, beltsSim.getOuterMotorOutput(), 1e-6, "Outer belt should spin when extended");
-    assertEquals(
-        0.8, beltsSim.getInnerMotorOutput(), 1e-6, "Inner belt should spin when extended");
+    assertEquals(0.8, beltsSim.getOuterMotorOutput(), 1e-6, "Outer belt should spin when extended");
+    assertEquals(0.8, beltsSim.getInnerMotorOutput(), 1e-6, "Inner belt should spin when extended");
   }
 }
