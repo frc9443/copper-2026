@@ -9,6 +9,7 @@ package frc.robot.subsystems.intake;
 
 import static edu.wpi.first.units.Units.*;
 
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
 import org.littletonrobotics.junction.AutoLog;
@@ -20,7 +21,7 @@ public interface SpoolIO {
     public boolean connected = false;
     public boolean fullyRetracted = false;
     public boolean fullyExtended = false;
-    public double spoolPositionRotations = 0.0;
+    public Angle spoolPosition = Rotations.of(0);
     public Voltage appliedVolts = Volts.of(0);
     public Current currentAmps = Amps.of(0);
   }

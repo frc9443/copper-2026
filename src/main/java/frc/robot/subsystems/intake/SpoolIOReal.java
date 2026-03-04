@@ -54,7 +54,7 @@ public class SpoolIOReal implements SpoolIO {
     inputs.connected = connectedDebounce.calculate(motor.getLastError() == REVLibError.kOk);
     inputs.fullyRetracted = retractLimitSwitch.get();
     inputs.fullyExtended = extendLimitSwitch.get();
-    inputs.spoolPositionRotations = encoder.getPosition();
+    inputs.spoolPosition = Rotations.of(encoder.getPosition());
     inputs.appliedVolts = Volts.of(motor.getAppliedOutput() * motor.getBusVoltage());
     inputs.currentAmps = Amps.of(motor.getOutputCurrent());
 
