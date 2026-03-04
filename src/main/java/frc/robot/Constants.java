@@ -41,6 +41,9 @@ public final class Constants {
     public static final String kIntakeCanbus = "canivore";
 
     // RoboRIO DIO port for the spool fully-retracted limit switch (TBD)
-    public static final int kSpoolLimitSwitchDioPort = 0;
+    public static final int kSpoolRetractLimitSwitchDioPort = 0;
+
+    // RoboRIO DIO port for the spool fully-extended limit switch (TBD)
+    public static final int kSpoolExtendedLimitSwitchDioPort = 1;
   }
 }

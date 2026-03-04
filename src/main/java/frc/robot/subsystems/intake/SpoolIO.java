@@ -19,6 +19,8 @@ public interface SpoolIO {
   public static class SpoolIOInputs {
     public boolean connected = false;
     public boolean fullyRetracted = false;
+    public boolean fullyExtended = false;
+    public double spoolPositionRotations = 0.0;
     public Voltage appliedVolts = Volts.of(0);
     public Current currentAmps = Amps.of(0);
   }
@@ -26,9 +28,15 @@ public interface SpoolIO {
   /** Update the set of loggable inputs. */
   public default void updateInputs(SpoolIOInputs inputs) {}
 
-  /** Extend the intake by setting the motor to Coast mode (spring extends it). */
+  /**
+   * Extend the intake by actively unspooling the motor at a controlled rate until the fully-
+   * extended limit switch activates.
+   */
   public default void extend() {}
 
-  /** Retract the intake by running the motor inward until the limit switch activates. */
+  /** Retract the intake by running the motor inward until the fully-retracted limit switch activates. */
   public default void retract() {}
+
+  /** Stop any active spool movement and hold position (brake mode). */
+  public default void stop() {}
 }

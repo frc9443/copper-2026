@@ -21,13 +21,13 @@ public class Intake extends SubsystemBase {
     beltsIO.updateInputs(beltsInputs);
   }
 
-  /** Returns true when the intake is not fully retracted. */
+  /** Returns true when the intake is fully extended (confirmed by the extended limit switch). */
   @AutoLogOutput
   public boolean isExtended() {
-    return !spoolInputs.fullyRetracted;
+    return spoolInputs.fullyExtended;
   }
 
-  /** Command the spool to extend (Coast mode – spring pushes intake out). */
+  /** Command the spool to extend by actively unspooling at a controlled rate. */
   public void extend() {
     spoolIO.extend();
   }
@@ -41,7 +41,7 @@ public class Intake extends SubsystemBase {
 
   /** Run the ingest belts at independent speeds. Will not run if the intake is fully retracted. */
   public void ingest(double outerSpeed, double innerSpeed) {
-    if (spoolInputs.fullyRetracted) {
+    if (!spoolInputs.fullyExtended) {
       beltsIO.stop();
       return;
     }
@@ -53,9 +53,9 @@ public class Intake extends SubsystemBase {
     ingest(speed, speed);
   }
 
-  /** Stop belts and coast the spool (allowing the spring to extend the intake). */
+  /** Stop belts and halt any active spool movement, holding position in brake mode. */
   public void stop() {
     beltsIO.stop();
-    spoolIO.extend();
+    spoolIO.stop();
   }
 }

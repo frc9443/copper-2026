@@ -99,7 +99,7 @@ public class RobotContainer {
         // Intake: Kraken belts on CAN 20/21, Vortex spool on CAN 26 (DIO port TBD)
         intake =
             new Intake(
-                new SpoolIOReal(kSpoolCanId, kSpoolLimitSwitchDioPort),
+                new SpoolIOReal(kSpoolCanId, kSpoolRetractLimitSwitchDioPort, kSpoolExtendedLimitSwitchDioPort),
                 new BeltsIOReal(kOuterBeltCanId, kInnerBeltCanId, kIntakeCanbus));
         // vision =
         // new Vision(
