@@ -19,7 +19,7 @@ No `README.md` was returned in the initial inventory—treat the absence as real
 ## 2. High-Level Structure (Observed Root)
 
 ```
-.github/             (Workflows / issue templates / actions – inspect if behavior-sensitive changes)
+.github/             (Workflows / issue templates / actions -- inspect if behavior-sensitive changes)
 .gitignore
 .vscode/             (Editor settings)
 .wpilib/             (WPILib project metadata; DO NOT DELETE)
@@ -30,7 +30,7 @@ settings.gradle      (Root project settings)
 gradle/              (Gradle wrapper internal files)
 gradlew              (Unix wrapper executable)
 gradlew.bat          (Windows wrapper executable)
-src/                 (Project source tree – see below)
+src/                 (Project source tree -- see below)
 vendordeps/          (JSON vendor dependency descriptors)
 ```
 

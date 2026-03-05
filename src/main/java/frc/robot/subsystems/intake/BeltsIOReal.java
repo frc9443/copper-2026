@@ -3,6 +3,7 @@ package frc.robot.subsystems.intake;
 import static frc.robot.util.PhoenixUtil.*;
 
 import com.ctre.phoenix6.BaseStatusSignal;
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VoltageOut;
@@ -37,7 +38,7 @@ public class BeltsIOReal implements BeltsIO {
    * @param innerCanId CAN ID for the inner belt motor
    * @param canbus CAN bus name
    */
-  public BeltsIOReal(int outerCanId, int innerCanId, String canbus) {
+  public BeltsIOReal(int outerCanId, int innerCanId, CANBus canbus) {
     outerMotor = new TalonFX(outerCanId, canbus);
     innerMotor = new TalonFX(innerCanId, canbus);
 

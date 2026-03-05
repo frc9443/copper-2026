@@ -7,6 +7,7 @@
 
 package frc.robot;
 
+import com.ctre.phoenix6.CANBus;
 import edu.wpi.first.wpilibj.RobotBase;
 
 /**
@@ -37,8 +38,8 @@ public final class Constants {
     // CAN ID for the spool motor
     public static final int kSpoolCanId = 26;
 
-    // CAN bus name for belt motors (TBD – update when wiring is confirmed)
-    public static final String kIntakeCanbus = "canivore";
+    // CAN bus name for belt motors (TBD -- update when wiring is confirmed)
+    public static final CANBus kIntakeCanbus = CANBus.roboRIO();
 
     // RoboRIO DIO port for the spool fully-retracted limit switch (TBD)
     public static final int kSpoolRetractLimitSwitchDioPort = 0;

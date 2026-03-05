@@ -35,7 +35,10 @@ public interface SpoolIO {
    */
   public default void extend() {}
 
-  /** Retract the intake by running the motor inward until the fully-retracted limit switch activates. */
+  /**
+   * Retract the intake by running the motor inward until the fully-retracted limit switch
+   * activates.
+   */
   public default void retract() {}
 
   /** Stop any active spool movement and hold position (brake mode). */

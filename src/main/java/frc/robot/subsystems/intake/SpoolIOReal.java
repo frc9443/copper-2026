@@ -2,12 +2,11 @@ package frc.robot.subsystems.intake;
 
 import static edu.wpi.first.units.Units.*;
 
+import com.revrobotics.PersistMode;
 import com.revrobotics.REVLibError;
-import com.revrobotics.spark.SparkBase.PersistMode;
-import com.revrobotics.spark.SparkBase.ResetMode;
+import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
-import com.revrobotics.spark.SparkRelativeEncoder;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import edu.wpi.first.math.filter.Debouncer;
@@ -25,7 +24,7 @@ public class SpoolIOReal implements SpoolIO {
   private static final double EXTEND_VOLTS = 3.0;
 
   private final SparkFlex motor;
-  private final SparkRelativeEncoder encoder;
+  private final RelativeEncoder encoder;
   private final DigitalInput retractLimitSwitch;
   private final DigitalInput extendLimitSwitch;
   private final Debouncer connectedDebounce = new Debouncer(0.5, Debouncer.DebounceType.kFalling);
@@ -46,7 +45,8 @@ public class SpoolIOReal implements SpoolIO {
     var config = new SparkFlexConfig();
     config.idleMode(IdleMode.kBrake);
     config.inverted(false);
-    motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    motor.configure(
+        config, com.revrobotics.ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
   }
 
   @Override
