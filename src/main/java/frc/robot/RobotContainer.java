@@ -7,6 +7,7 @@
 
 package frc.robot;
 
+import static frc.robot.Constants.IntakeConstants.*;
 import static frc.robot.subsystems.vision.VisionConstants.*;
 
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -27,6 +28,13 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
+import frc.robot.subsystems.intake.BeltsIO;
+import frc.robot.subsystems.intake.BeltsIOReal;
+import frc.robot.subsystems.intake.BeltsIOSim;
+import frc.robot.subsystems.intake.Intake;
+import frc.robot.subsystems.intake.SpoolIO;
+import frc.robot.subsystems.intake.SpoolIOReal;
+import frc.robot.subsystems.intake.SpoolIOSim;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
 import frc.robot.subsystems.vision.VisionIOLimelight;
@@ -43,6 +51,7 @@ public class RobotContainer {
   // Subsystems
   private final Drive drive;
   private final Vision vision;
+  private final Intake intake;
 
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
@@ -87,6 +96,12 @@ public class RobotContainer {
                 drive::addVisionMeasurement,
                 new VisionIOLimelight(camera0Name, drive::getRotation),
                 new VisionIOLimelight(camera1Name, drive::getRotation));
+        // Intake: Kraken belts on CAN 20/21, Vortex spool on CAN 26 (DIO port TBD)
+        intake =
+            new Intake(
+                new SpoolIOReal(
+                    kSpoolCanId, kSpoolRetractLimitSwitchDioPort, kSpoolExtendedLimitSwitchDioPort),
+                new BeltsIOReal(kOuterBeltCanId, kInnerBeltCanId, kIntakeCanbus));
         // vision =
         // new Vision(
         // demoDrive::addVisionMeasurement,
@@ -108,6 +123,7 @@ public class RobotContainer {
                 drive::addVisionMeasurement,
                 new VisionIOPhotonVisionSim(camera0Name, robotToCamera0, drive::getPose),
                 new VisionIOPhotonVisionSim(camera1Name, robotToCamera1, drive::getPose));
+        intake = new Intake(new SpoolIOSim(), new BeltsIOSim());
         break;
 
       default:
@@ -120,6 +136,7 @@ public class RobotContainer {
                 new ModuleIO() {},
                 new ModuleIO() {});
         vision = new Vision(drive::addVisionMeasurement, new VisionIO() {}, new VisionIO() {});
+        intake = new Intake(new SpoolIO() {}, new BeltsIO() {});
         break;
     }
 
