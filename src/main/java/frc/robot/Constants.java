@@ -7,7 +7,10 @@
 
 package frc.robot;
 
+import static edu.wpi.first.units.Units.Inches;
+
 import com.ctre.phoenix6.CANBus;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj.RobotBase;
 
 /**
@@ -46,5 +49,24 @@ public final class Constants {
 
     // RoboRIO DIO port for the spool fully-extended limit switch (TBD)
     public static final int kSpoolExtendedLimitSwitchDioPort = 1;
+  }
+
+  public static final class HopperConstants {
+    // CAN IDs (placeholders - update to match wiring)
+    public static final int kDrumCanId = 30; // Kraken X44 (replace with proper driver if available)
+    public static final int kFeedFrontCanId = 31; // REV NEO front feeder
+    public static final int kFeedBackCanId = 32; // REV NEO back feeder
+
+    // LaserCAN sensor id (placeholder)
+    public static final int kLaserCanId = 40;
+
+    // CAN bus for hopper devices (TBD, update if using a CANivore/CANivore bus)
+    public static final CANBus kHopperCanbus = CANBus.roboRIO();
+
+    // Default tunable speeds (0..1). These are used as NetworkTables/AdvantageKit defaults.
+    public static final double kDrumDefaultSpeed = 0.6;
+    public static final double kFeederDefaultSpeed = 0.6;
+    public static final Distance kBallPresentThreshold =
+        Inches.of(1.0); // Placeholder threshold for ball presence (update based on testing)
   }
 }
