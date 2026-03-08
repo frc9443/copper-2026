@@ -69,4 +69,21 @@ public final class Constants {
     public static final Distance kBallPresentThreshold =
         Inches.of(1.0); // Placeholder threshold for ball presence (update based on testing)
   }
+
+  public static final class ShooterConstants {
+    // CAN IDs for shooter tilt motors (TalonFXS Minion-style)
+    public static final int kTiltLeftCanId = 41; // placeholder, update with wiring
+    public static final int kTiltRightCanId = 42; // placeholder, update with wiring
+
+    // CAN IDs for flywheel motors (Kraken X44 / TalonFX)
+    public static final int kFlyOuterCanId = 43; // placeholder
+    public static final int kFlyInnerCanId = 44; // placeholder
+
+    // CAN ID for turret Kraken X44 (TalonFX)
+    public static final int kTurretCanId = 45; // placeholder
+
+    // RoboRIO DIO ports for turret left and right limit switches (as provided)
+    public static final int kTurretLeftLimitDio = 3;
+    public static final int kTurretRightLimitDio = 5;
+  }
 }
