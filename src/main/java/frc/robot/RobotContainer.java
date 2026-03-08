@@ -7,6 +7,7 @@
 
 package frc.robot;
 
+import static frc.robot.Constants.HopperConstants.*;
 import static frc.robot.Constants.IntakeConstants.*;
 import static frc.robot.subsystems.vision.VisionConstants.*;
 
@@ -28,6 +29,10 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
+import frc.robot.subsystems.hopper.Hopper;
+import frc.robot.subsystems.hopper.HopperIO;
+import frc.robot.subsystems.hopper.HopperIOReal;
+import frc.robot.subsystems.hopper.HopperIOSim;
 import frc.robot.subsystems.intake.BeltsIO;
 import frc.robot.subsystems.intake.BeltsIOReal;
 import frc.robot.subsystems.intake.BeltsIOSim;
@@ -52,6 +57,7 @@ public class RobotContainer {
   private final Drive drive;
   private final Vision vision;
   private final Intake intake;
+  private final Hopper hopper;
 
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
@@ -102,6 +108,10 @@ public class RobotContainer {
                 new SpoolIOReal(
                     kSpoolCanId, kSpoolRetractLimitSwitchDioPort, kSpoolExtendedLimitSwitchDioPort),
                 new BeltsIOReal(kOuterBeltCanId, kInnerBeltCanId, kIntakeCanbus));
+        // Hopper: drum (Kraken X44), feeders (REV NEO front/back)
+        hopper =
+            new Hopper(
+                new HopperIOReal(kDrumCanId, kFeedFrontCanId, kFeedBackCanId, kHopperCanbus));
         // vision =
         // new Vision(
         // demoDrive::addVisionMeasurement,
@@ -124,6 +134,7 @@ public class RobotContainer {
                 new VisionIOPhotonVisionSim(camera0Name, robotToCamera0, drive::getPose),
                 new VisionIOPhotonVisionSim(camera1Name, robotToCamera1, drive::getPose));
         intake = new Intake(new SpoolIOSim(), new BeltsIOSim());
+        hopper = new Hopper(new HopperIOSim());
         break;
 
       default:
@@ -137,6 +148,7 @@ public class RobotContainer {
                 new ModuleIO() {});
         vision = new Vision(drive::addVisionMeasurement, new VisionIO() {}, new VisionIO() {});
         intake = new Intake(new SpoolIO() {}, new BeltsIO() {});
+        hopper = new Hopper(new HopperIO() {});
         break;
     }
 
