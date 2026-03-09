@@ -8,8 +8,10 @@ import org.littletonrobotics.junction.AutoLogOutput;
 
 /** Subsystem for the hopper mechanism: drum + feeders + ball sensor. */
 public class Hopper extends SubsystemBase {
-  private final HopperIO io;
-  private final HopperIO.HopperIOInputs inputs = new HopperIO.HopperIOInputs();
+  private final DrumIO drumIO;
+  private final FeederIO feederIO;
+  private final DrumIO.DrumIOInputs drumInputs = new DrumIO.DrumIOInputs();
+  private final FeederIO.FeederIOInputs feederInputs = new FeederIO.FeederIOInputs();
 
   // NetworkTable entries for tunable speeds (AdvantageKit / NetworkTables)
   private final NetworkTableEntry drumSpeedEntry;
@@ -19,8 +21,9 @@ public class Hopper extends SubsystemBase {
   private volatile double drumSpeed;
   private volatile double feederSpeed;
 
-  public Hopper(HopperIO io) {
-    this.io = io;
+  public Hopper(DrumIO drumIO, FeederIO feederIO) {
+    this.drumIO = drumIO;
+    this.feederIO = feederIO;
     var nt = NetworkTableInstance.getDefault().getTable("Tuning").getSubTable("Hopper");
     drumSpeedEntry = nt.getEntry("DrumSpeed");
     feederSpeedEntry = nt.getEntry("FeederSpeed");
@@ -37,50 +40,56 @@ public class Hopper extends SubsystemBase {
   @Override
   public void periodic() {
     // Update inputs and read tunable speeds from NetworkTables
-    io.updateInputs(inputs);
+    drumIO.updateInputs(drumInputs);
+    feederIO.updateInputs(feederInputs);
     drumSpeed = drumSpeedEntry.getDouble(Constants.HopperConstants.kDrumDefaultSpeed);
     feederSpeed = feederSpeedEntry.getDouble(Constants.HopperConstants.kFeederDefaultSpeed);
   }
 
   /** Turn the drum on at the configured tunable speed. */
   public void drumOn() {
-    io.setDrumOpenLoop(drumSpeed);
+    drumIO.setDrumOpenLoop(drumSpeed);
   }
 
   /** Turn the drum off. */
   public void drumOff() {
-    io.setDrumOpenLoop(0.0);
+    drumIO.setDrumOpenLoop(0.0);
   }
 
   /** Run feeders forward (toward shooter) at matched tunable speed. */
   public void feederForward() {
-    io.setFeederOpenLoop(feederSpeed);
+    feederIO.setFeederOpenLoop(feederSpeed);
   }
 
   /** Run feeders in reverse (spit) at matched tunable speed. */
   public void feederReverse() {
-    io.setFeederOpenLoop(-feederSpeed);
+    feederIO.setFeederOpenLoop(-feederSpeed);
   }
 
   /** Stop feeders (and optionally drum). */
   public void feederStop() {
-    io.setFeederOpenLoop(0.0);
+    feederIO.setFeederOpenLoop(0.0);
   }
 
   /** Stop all motion in the hopper. */
   public void stop() {
-    io.stop();
+    drumIO.stop();
+    feederIO.stop();
   }
 
   /** Returns true if the hopper's laser sensor detects a ball at the feeder. */
   @AutoLogOutput
   public boolean hasBall() {
-    return inputs.ballPresent;
+    return feederInputs.ballPresent;
   }
 
   // Access to raw inputs for logging/tests
-  public HopperIO.HopperIOInputs getInputs() {
-    return inputs;
+  public DrumIO.DrumIOInputs getDrumInputs() {
+    return drumInputs;
+  }
+
+  public FeederIO.FeederIOInputs getFeederInputs() {
+    return feederInputs;
   }
 
   // Expose current tunable values for tests/logging

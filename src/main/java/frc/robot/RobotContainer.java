@@ -30,10 +30,13 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
+import frc.robot.subsystems.hopper.DrumIO;
+import frc.robot.subsystems.hopper.DrumIOReal;
+import frc.robot.subsystems.hopper.DrumIOSim;
+import frc.robot.subsystems.hopper.FeederIO;
+import frc.robot.subsystems.hopper.FeederIOReal;
+import frc.robot.subsystems.hopper.FeederIOSim;
 import frc.robot.subsystems.hopper.Hopper;
-import frc.robot.subsystems.hopper.HopperIO;
-import frc.robot.subsystems.hopper.HopperIOReal;
-import frc.robot.subsystems.hopper.HopperIOSim;
 import frc.robot.subsystems.intake.BeltsIO;
 import frc.robot.subsystems.intake.BeltsIOReal;
 import frc.robot.subsystems.intake.BeltsIOSim;
@@ -123,7 +126,8 @@ public class RobotContainer {
         // Hopper: drum (Kraken X44), feeders (REV NEO front/back)
         hopper =
             new Hopper(
-                new HopperIOReal(kDrumCanId, kFeedFrontCanId, kFeedBackCanId, kHopperCanbus));
+                new DrumIOReal(kDrumCanId, kHopperCanbus),
+                new FeederIOReal(kFeedFrontCanId, kFeedBackCanId));
         // Shooter: tilt (TalonFXS x2), flywheels (TalonFX x2), turret (Kraken X44 TalonFX)
         shooter =
             new Shooter(
@@ -153,7 +157,7 @@ public class RobotContainer {
                 new VisionIOPhotonVisionSim(camera0Name, robotToCamera0, drive::getPose),
                 new VisionIOPhotonVisionSim(camera1Name, robotToCamera1, drive::getPose));
         intake = new Intake(new SpoolIOSim(), new BeltsIOSim());
-        hopper = new Hopper(new HopperIOSim());
+        hopper = new Hopper(new DrumIOSim(), new FeederIOSim());
         shooter = new Shooter(new TiltIOSim(), new FlywheelIOSim(), new TurretIOSim());
         break;
 
@@ -168,7 +172,7 @@ public class RobotContainer {
                 new ModuleIO() {});
         vision = new Vision(drive::addVisionMeasurement, new VisionIO() {}, new VisionIO() {});
         intake = new Intake(new SpoolIO() {}, new BeltsIO() {});
-        hopper = new Hopper(new HopperIO() {});
+        hopper = new Hopper(new DrumIO() {}, new FeederIO() {});
         shooter = new Shooter(new TiltIO() {}, new FlywheelIO() {}, new TurretIO() {});
         break;
     }
