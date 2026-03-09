@@ -1,0 +1,101 @@
+package frc.robot.subsystems.shooter;
+
+import static frc.robot.util.PhoenixUtil.*;
+
+import com.ctre.phoenix6.BaseStatusSignal;
+import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.hardware.ParentDevice;
+import com.ctre.phoenix6.hardware.TalonFXS;
+import edu.wpi.first.math.filter.Debouncer;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.DigitalInput;
+
+/** Real hardware implementation of {@link TiltIO} using Talon FXS (Minion) devices. */
+public class TiltIOReal implements TiltIO {
+  private final TalonFXS leftMotor;
+  private final TalonFXS rightMotor;
+  private final VoltageOut voltageRequest = new VoltageOut(0);
+
+  private final StatusSignal<Angle> leftPosition;
+  private final StatusSignal<Voltage> leftAppliedVolts;
+  private final StatusSignal<Current> leftCurrent;
+  private final StatusSignal<Angle> rightPosition;
+  private final StatusSignal<Voltage> rightAppliedVolts;
+  private final StatusSignal<Current> rightCurrent;
+
+  private final Debouncer connectedDebounce = new Debouncer(0.5, Debouncer.DebounceType.kFalling);
+
+  private final DigitalInput upperLimitSwitch;
+  private final DigitalInput lowerLimitSwitch;
+
+  /**
+   * Create a Tilt IO.
+   *
+   * @param leftCanId CAN ID for left tilt motor
+   * @param rightCanId CAN ID for right tilt motor
+   * @param upperLimitDio RoboRIO DIO port for upper limit switch
+   * @param lowerLimitDio RoboRIO DIO port for lower limit switch
+   */
+  public TiltIOReal(int leftCanId, int rightCanId, int upperLimitDio, int lowerLimitDio) {
+    leftMotor = new TalonFXS(leftCanId);
+    rightMotor = new TalonFXS(rightCanId);
+
+    leftPosition = leftMotor.getPosition();
+    leftAppliedVolts = leftMotor.getMotorVoltage();
+    leftCurrent = leftMotor.getStatorCurrent();
+    rightPosition = rightMotor.getPosition();
+    rightAppliedVolts = rightMotor.getMotorVoltage();
+    rightCurrent = rightMotor.getStatorCurrent();
+
+    BaseStatusSignal.setUpdateFrequencyForAll(
+        50.0,
+        leftPosition,
+        leftAppliedVolts,
+        leftCurrent,
+        rightPosition,
+        rightAppliedVolts,
+        rightCurrent);
+    ParentDevice.optimizeBusUtilizationForAll(leftMotor, rightMotor);
+
+    upperLimitSwitch = new DigitalInput(upperLimitDio);
+    lowerLimitSwitch = new DigitalInput(lowerLimitDio);
+  }
+
+  @Override
+  public void updateInputs(TiltIO.TiltIOInputs inputs) {
+    var leftStatus = BaseStatusSignal.refreshAll(leftPosition, leftAppliedVolts, leftCurrent);
+    var rightStatus = BaseStatusSignal.refreshAll(rightPosition, rightAppliedVolts, rightCurrent);
+    inputs.connected = connectedDebounce.calculate(leftStatus.isOK() && rightStatus.isOK());
+    inputs.leftPosition = leftPosition.getValue();
+    inputs.leftAppliedVolts = leftAppliedVolts.getValue();
+    inputs.leftCurrentAmps = leftCurrent.getValue();
+    inputs.rightPosition = rightPosition.getValue();
+    inputs.rightAppliedVolts = rightAppliedVolts.getValue();
+    inputs.rightCurrentAmps = rightCurrent.getValue();
+
+    // Limit switches (true when pressed)
+    inputs.upperLimit = upperLimitSwitch.get();
+    inputs.lowerLimit = lowerLimitSwitch.get();
+
+    // Safety: stop motors if either limit triggers
+    if (inputs.upperLimit || inputs.lowerLimit) {
+      leftMotor.setControl(voltageRequest.withOutput(0.0));
+      rightMotor.setControl(voltageRequest.withOutput(0.0));
+    }
+  }
+
+  @Override
+  public void setOpenLoop(double speed) {
+    leftMotor.setControl(voltageRequest.withOutput(speed * 12.0));
+    rightMotor.setControl(voltageRequest.withOutput(speed * 12.0));
+  }
+
+  @Override
+  public void stop() {
+    leftMotor.setControl(voltageRequest.withOutput(0.0));
+    rightMotor.setControl(voltageRequest.withOutput(0.0));
+  }
+}

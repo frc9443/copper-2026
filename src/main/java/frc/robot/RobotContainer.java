@@ -9,6 +9,7 @@ package frc.robot;
 
 import static frc.robot.Constants.HopperConstants.*;
 import static frc.robot.Constants.IntakeConstants.*;
+import static frc.robot.Constants.ShooterConstants.*;
 import static frc.robot.subsystems.vision.VisionConstants.*;
 
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -16,10 +17,13 @@ import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.GenericHID;
+import edu.wpi.first.wpilibj.Joystick;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.button.JoystickButton;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
@@ -43,6 +47,16 @@ import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.SpoolIO;
 import frc.robot.subsystems.intake.SpoolIOReal;
 import frc.robot.subsystems.intake.SpoolIOSim;
+import frc.robot.subsystems.shooter.FlywheelIO;
+import frc.robot.subsystems.shooter.FlywheelIOReal;
+import frc.robot.subsystems.shooter.FlywheelIOSim;
+import frc.robot.subsystems.shooter.Shooter;
+import frc.robot.subsystems.shooter.TiltIO;
+import frc.robot.subsystems.shooter.TiltIOReal;
+import frc.robot.subsystems.shooter.TiltIOSim;
+import frc.robot.subsystems.shooter.TurretIO;
+import frc.robot.subsystems.shooter.TurretIOReal;
+import frc.robot.subsystems.shooter.TurretIOSim;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
 import frc.robot.subsystems.vision.VisionIOLimelight;
@@ -61,9 +75,29 @@ public class RobotContainer {
   private final Vision vision;
   private final Intake intake;
   private final Hopper hopper;
+  private final Shooter shooter;
 
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
+  // Operator joystick (for manipulator mechanisms: intake/hopper/shooter)
+  // Button/axis indices use common Xbox-as-joystick mapping — adjust in Constants if needed.
+  private final Joystick operatorJoystick = new Joystick(1);
+  private final JoystickButton opA = new JoystickButton(operatorJoystick, 1);
+  private final JoystickButton opB = new JoystickButton(operatorJoystick, 2);
+  private final JoystickButton opX = new JoystickButton(operatorJoystick, 3);
+  private final JoystickButton opY = new JoystickButton(operatorJoystick, 4);
+  private final JoystickButton opLeftBumper = new JoystickButton(operatorJoystick, 5);
+  private final JoystickButton opRightBumper = new JoystickButton(operatorJoystick, 6);
+  private final JoystickButton opBack = new JoystickButton(operatorJoystick, 7);
+  private final JoystickButton opStart = new JoystickButton(operatorJoystick, 8);
+  private final JoystickButton opLeftStick = new JoystickButton(operatorJoystick, 9);
+  private final JoystickButton opRightStick = new JoystickButton(operatorJoystick, 10);
+  // Additional buttons on Logitech Extreme3D Pro: 11 and 12 (thumb/pinky paddles on some mappings)
+  private final JoystickButton opBtn11 = new JoystickButton(operatorJoystick, 11);
+  private final JoystickButton opBtn12 = new JoystickButton(operatorJoystick, 12);
+  // Triggers represented as boolean triggers with axis threshold; axis indices may vary by device
+  private final Trigger opLeftTrigger = new Trigger(() -> operatorJoystick.getRawAxis(2) > 0.2);
+  private final Trigger opRightTrigger = new Trigger(() -> operatorJoystick.getRawAxis(3) > 0.2);
 
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
@@ -116,6 +150,13 @@ public class RobotContainer {
             new Hopper(
                 new DrumIOReal(kDrumCanId, kHopperCanbus),
                 new FeederIOReal(kFeedFrontCanId, kFeedBackCanId));
+        // Shooter: tilt (TalonFXS x2), flywheels (TalonFX x2), turret (Kraken X44 TalonFX)
+        shooter =
+            new Shooter(
+                new TiltIOReal(
+                    kTiltLeftCanId, kTiltRightCanId, kTiltUpperLimitDio, kTiltLowerLimitDio),
+                new FlywheelIOReal(kFlyOuterCanId, kFlyInnerCanId),
+                new TurretIOReal(kTurretCanId, kTurretLeftLimitDio, kTurretRightLimitDio));
         // vision =
         // new Vision(
         // demoDrive::addVisionMeasurement,
@@ -139,6 +180,7 @@ public class RobotContainer {
                 new VisionIOPhotonVisionSim(camera1Name, robotToCamera1, drive::getPose));
         intake = new Intake(new SpoolIOSim(), new BeltsIOSim());
         hopper = new Hopper(new DrumIOSim(), new FeederIOSim());
+        shooter = new Shooter(new TiltIOSim(), new FlywheelIOSim(), new TurretIOSim());
         break;
 
       default:
@@ -153,6 +195,7 @@ public class RobotContainer {
         vision = new Vision(drive::addVisionMeasurement, new VisionIO() {}, new VisionIO() {});
         intake = new Intake(new SpoolIO() {}, new BeltsIO() {});
         hopper = new Hopper(new DrumIO() {}, new FeederIO() {});
+        shooter = new Shooter(new TiltIO() {}, new FlywheelIO() {}, new TurretIO() {});
         break;
     }
 
@@ -234,6 +277,54 @@ public class RobotContainer {
                   // drive.run(0.0, aimController.calculate(vision.getTargetX(0).getRadians()));
                 },
                 drive));
+
+    // Operator joystick bindings per your spec:
+    // Assumptions (adjust indices/constants below if your device maps axes/buttons differently):
+    //  - X axis = axis 0
+    //  - Y axis = axis 1
+    //  - Slider (controls flywheel speed) = axis 2 (range -1..1 mapped to 0..1)
+    //  - Single trigger (shoot) = opRightTrigger (thresholded axis 3)
+
+    // Default shooter command: continuously map slider -> flywheel speed and axes -> turret/tilt
+    shooter.setDefaultCommand(
+        Commands.run(
+            () -> {
+              // Read slider which reports [0,1] on this joystick
+              double rawSlider = operatorJoystick.getRawAxis(2);
+              double flywheelPercent = Math.max(0.0, Math.min(1.0, rawSlider)); // clamp 0..1
+              // Cap to a safe maximum (tunable)
+              double maxFly = 0.95;
+              double flySpeed = flywheelPercent * maxFly;
+
+              shooter.setFlywheelOpenLoop(flySpeed, flySpeed);
+
+              // Turret X axis control (scaled)
+              double turretSpeed = operatorJoystick.getRawAxis(0) * 0.6;
+              shooter.setTurretOpenLoop(turretSpeed);
+
+              // Y axis controls tilt/rocking (scaled and inverted so positive raises)
+              double tiltSpeed = -operatorJoystick.getRawAxis(1) * 0.45;
+              shooter.setTiltOpenLoop(tiltSpeed);
+            },
+            shooter));
+
+    // Shoot trigger: while held run hopper feeders and drum to push balls into flywheels. Stop when
+    // released (hopper.stop stops both drum and feeders).
+    opRightTrigger.whileTrue(
+        Commands.run(
+            () -> {
+              hopper.drumOn();
+              hopper.feederForward();
+            },
+            hopper));
+    opRightTrigger.onFalse(Commands.runOnce(hopper::stop, hopper));
+
+    // Intake mappings for Logitech Extreme3D Pro: button 11 -> ingest forward while held,
+    // button 12 -> ingest reverse while held. Stop intake on release.
+    opBtn11.whileTrue(Commands.run(() -> intake.ingest(0.8), intake));
+    opBtn11.onFalse(Commands.runOnce(intake::stop, intake));
+    opBtn12.whileTrue(Commands.run(() -> intake.ingest(-0.6), intake));
+    opBtn12.onFalse(Commands.runOnce(intake::stop, intake));
   }
 
   /**
