@@ -9,6 +9,7 @@ package frc.robot;
 
 import static frc.robot.Constants.HopperConstants.*;
 import static frc.robot.Constants.IntakeConstants.*;
+import static frc.robot.Constants.ShooterConstants.*;
 import static frc.robot.subsystems.vision.VisionConstants.*;
 
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -43,6 +44,16 @@ import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.SpoolIO;
 import frc.robot.subsystems.intake.SpoolIOReal;
 import frc.robot.subsystems.intake.SpoolIOSim;
+import frc.robot.subsystems.shooter.FlywheelIO;
+import frc.robot.subsystems.shooter.FlywheelIOReal;
+import frc.robot.subsystems.shooter.FlywheelIOSim;
+import frc.robot.subsystems.shooter.Shooter;
+import frc.robot.subsystems.shooter.TiltIO;
+import frc.robot.subsystems.shooter.TiltIOReal;
+import frc.robot.subsystems.shooter.TiltIOSim;
+import frc.robot.subsystems.shooter.TurretIO;
+import frc.robot.subsystems.shooter.TurretIOReal;
+import frc.robot.subsystems.shooter.TurretIOSim;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
 import frc.robot.subsystems.vision.VisionIOLimelight;
@@ -61,6 +72,7 @@ public class RobotContainer {
   private final Vision vision;
   private final Intake intake;
   private final Hopper hopper;
+  private final Shooter shooter;
 
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
@@ -116,6 +128,13 @@ public class RobotContainer {
             new Hopper(
                 new DrumIOReal(kDrumCanId, kHopperCanbus),
                 new FeederIOReal(kFeedFrontCanId, kFeedBackCanId));
+        // Shooter: tilt (TalonFXS x2), flywheels (TalonFX x2), turret (Kraken X44 TalonFX)
+        shooter =
+            new Shooter(
+                new TiltIOReal(
+                    kTiltLeftCanId, kTiltRightCanId, kTiltUpperLimitDio, kTiltLowerLimitDio),
+                new FlywheelIOReal(kFlyOuterCanId, kFlyInnerCanId),
+                new TurretIOReal(kTurretCanId, kTurretLeftLimitDio, kTurretRightLimitDio));
         // vision =
         // new Vision(
         // demoDrive::addVisionMeasurement,
@@ -139,6 +158,7 @@ public class RobotContainer {
                 new VisionIOPhotonVisionSim(camera1Name, robotToCamera1, drive::getPose));
         intake = new Intake(new SpoolIOSim(), new BeltsIOSim());
         hopper = new Hopper(new DrumIOSim(), new FeederIOSim());
+        shooter = new Shooter(new TiltIOSim(), new FlywheelIOSim(), new TurretIOSim());
         break;
 
       default:
@@ -153,6 +173,7 @@ public class RobotContainer {
         vision = new Vision(drive::addVisionMeasurement, new VisionIO() {}, new VisionIO() {});
         intake = new Intake(new SpoolIO() {}, new BeltsIO() {});
         hopper = new Hopper(new DrumIO() {}, new FeederIO() {});
+        shooter = new Shooter(new TiltIO() {}, new FlywheelIO() {}, new TurretIO() {});
         break;
     }
 
