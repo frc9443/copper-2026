@@ -85,5 +85,9 @@ public final class Constants {
     // RoboRIO DIO ports for turret left and right limit switches (as provided)
     public static final int kTurretLeftLimitDio = 3;
     public static final int kTurretRightLimitDio = 5;
+
+    // RoboRIO DIO ports for tilt upper and lower limit switches (TBD)
+    public static final int kTiltUpperLimitDio = 0;
+    public static final int kTiltLowerLimitDio = 1;
   }
 }

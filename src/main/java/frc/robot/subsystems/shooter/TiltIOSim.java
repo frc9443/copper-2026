@@ -43,8 +43,8 @@ public class TiltIOSim implements TiltIO {
     inputs.rightCurrentAmps = Amps.of(Math.abs(rightSim.getCurrentDrawAmps()));
 
     // No physical limit switches in this simple sim; leave false. Tests may set these if needed.
-    inputs.leftLimit = false;
-    inputs.rightLimit = false;
+    inputs.upperLimit = false;
+    inputs.lowerLimit = false;
   }
 
   @Override

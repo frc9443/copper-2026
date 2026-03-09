@@ -128,7 +128,7 @@ public class RobotContainer {
         shooter =
             new Shooter(
                 new TiltIOReal(
-                    kTiltLeftCanId, kTiltRightCanId, /* leftLimitDio= */ 0, /* rightLimitDio= */ 1),
+                    kTiltLeftCanId, kTiltRightCanId, kTiltUpperLimitDio, kTiltLowerLimitDio),
                 new FlywheelIOReal(kFlyOuterCanId, kFlyInnerCanId),
                 new TurretIOReal(kTurretCanId, kTurretLeftLimitDio, kTurretRightLimitDio));
         // vision =
