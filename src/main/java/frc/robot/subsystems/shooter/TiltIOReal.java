@@ -28,18 +28,18 @@ public class TiltIOReal implements TiltIO {
 
   private final Debouncer connectedDebounce = new Debouncer(0.5, Debouncer.DebounceType.kFalling);
 
-  private final DigitalInput leftLimitSwitch;
-  private final DigitalInput rightLimitSwitch;
+  private final DigitalInput upperLimitSwitch;
+  private final DigitalInput lowerLimitSwitch;
 
   /**
    * Create a Tilt IO.
    *
    * @param leftCanId CAN ID for left tilt motor
    * @param rightCanId CAN ID for right tilt motor
-   * @param leftLimitDio RoboRIO DIO port for left limit switch
-   * @param rightLimitDio RoboRIO DIO port for right limit switch
+   * @param upperLimitDio RoboRIO DIO port for upper limit switch
+   * @param lowerLimitDio RoboRIO DIO port for lower limit switch
    */
-  public TiltIOReal(int leftCanId, int rightCanId, int leftLimitDio, int rightLimitDio) {
+  public TiltIOReal(int leftCanId, int rightCanId, int upperLimitDio, int lowerLimitDio) {
     leftMotor = new TalonFXS(leftCanId);
     rightMotor = new TalonFXS(rightCanId);
 
@@ -60,8 +60,8 @@ public class TiltIOReal implements TiltIO {
         rightCurrent);
     ParentDevice.optimizeBusUtilizationForAll(leftMotor, rightMotor);
 
-    leftLimitSwitch = new DigitalInput(leftLimitDio);
-    rightLimitSwitch = new DigitalInput(rightLimitDio);
+    upperLimitSwitch = new DigitalInput(upperLimitDio);
+    lowerLimitSwitch = new DigitalInput(lowerLimitDio);
   }
 
   @Override
@@ -77,11 +77,11 @@ public class TiltIOReal implements TiltIO {
     inputs.rightCurrentAmps = rightCurrent.getValue();
 
     // Limit switches (true when pressed)
-    inputs.leftLimit = leftLimitSwitch.get();
-    inputs.rightLimit = rightLimitSwitch.get();
+    inputs.upperLimit = upperLimitSwitch.get();
+    inputs.lowerLimit = lowerLimitSwitch.get();
 
     // Safety: stop motors if either limit triggers
-    if (inputs.leftLimit || inputs.rightLimit) {
+    if (inputs.upperLimit || inputs.lowerLimit) {
       leftMotor.setControl(voltageRequest.withOutput(0.0));
       rightMotor.setControl(voltageRequest.withOutput(0.0));
     }

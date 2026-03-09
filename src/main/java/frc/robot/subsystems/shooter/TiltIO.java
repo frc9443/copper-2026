@@ -18,8 +18,8 @@ public interface TiltIO {
     public Angle rightPosition = Rotations.of(0);
     public Voltage rightAppliedVolts = Volts.of(0);
     public Current rightCurrentAmps = Amps.of(0);
-    public boolean leftLimit = false;
-    public boolean rightLimit = false;
+    public boolean upperLimit = false;
+    public boolean lowerLimit = false;
   }
 
   /** Update loggable inputs. */

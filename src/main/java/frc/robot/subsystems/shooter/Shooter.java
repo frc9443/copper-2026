@@ -27,13 +27,13 @@ public class Shooter extends SubsystemBase {
   }
 
   @AutoLogOutput
-  public boolean leftLimit() {
-    return tiltInputs.leftLimit;
+  public boolean tiltUpperLimit() {
+    return tiltInputs.upperLimit;
   }
 
   @AutoLogOutput
-  public boolean rightLimit() {
-    return tiltInputs.rightLimit;
+  public boolean tiltLowerLimit() {
+    return tiltInputs.lowerLimit;
   }
 
   @AutoLogOutput
@@ -49,11 +49,11 @@ public class Shooter extends SubsystemBase {
   /** Run tilt motors open-loop (positive raises). */
   public void setTiltOpenLoop(double speed) {
     // Prevent movement into a limit
-    if (speed > 0 && tiltInputs.rightLimit) {
+    if (speed > 0 && tiltInputs.upperLimit) {
       tiltIO.stop();
       return;
     }
-    if (speed < 0 && tiltInputs.leftLimit) {
+    if (speed < 0 && tiltInputs.lowerLimit) {
       tiltIO.stop();
       return;
     }
