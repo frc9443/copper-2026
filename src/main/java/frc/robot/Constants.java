@@ -39,7 +39,7 @@ public final class Constants {
     public static final int kInnerBeltCanId = 21;
 
     // CAN ID for the spool motor
-    public static final int kSpoolCanId = 26;
+    public static final int kSpoolCanId = 31;
 
     // CAN bus name for belt motors (TBD -- update when wiring is confirmed)
     public static final CANBus kIntakeCanbus = CANBus.roboRIO();
@@ -54,11 +54,11 @@ public final class Constants {
   public static final class HopperConstants {
     // CAN IDs (placeholders - update to match wiring)
     public static final int kDrumCanId = 30; // Kraken X44 (replace with proper driver if available)
-    public static final int kFeedFrontCanId = 31; // REV NEO front feeder
-    public static final int kFeedBackCanId = 32; // REV NEO back feeder
+    public static final int kFeedFrontCanId = 21; // REV NEO front feeder
+    public static final int kFeedBackCanId = 40; // REV NEO back feeder
 
     // LaserCAN sensor id (placeholder)
-    public static final int kLaserCanId = 40;
+    public static final int kLaserCanId = 39;
 
     // CAN bus for hopper devices (TBD, update if using a CANivore/CANivore bus)
     public static final CANBus kHopperCanbus = CANBus.roboRIO();
@@ -87,7 +87,7 @@ public final class Constants {
     public static final int kTurretRightLimitDio = 5;
 
     // RoboRIO DIO ports for tilt upper and lower limit switches (TBD)
-    public static final int kTiltUpperLimitDio = 0;
-    public static final int kTiltLowerLimitDio = 1;
+    public static final int kTiltUpperLimitDio = 8;
+    public static final int kTiltLowerLimitDio = 9;
   }
 }
