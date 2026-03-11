@@ -10,8 +10,8 @@ import org.littletonrobotics.junction.AutoLogOutput;
 public class Hopper extends SubsystemBase {
   private final DrumIO drumIO;
   private final FeederIO feederIO;
-  private final DrumIO.DrumIOInputs drumInputs = new DrumIO.DrumIOInputs();
-  private final FeederIO.FeederIOInputs feederInputs = new FeederIO.FeederIOInputs();
+  private final DrumIOInputsAutoLogged drumInputs = new DrumIOInputsAutoLogged();
+  private final FeederIOInputsAutoLogged feederInputs = new FeederIOInputsAutoLogged();
 
   // NetworkTable entries for tunable speeds (AdvantageKit / NetworkTables)
   private final NetworkTableEntry drumSpeedEntry;

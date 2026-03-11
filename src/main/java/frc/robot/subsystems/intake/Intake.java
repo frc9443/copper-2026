@@ -7,8 +7,8 @@ import org.littletonrobotics.junction.AutoLogOutput;
 public class Intake extends SubsystemBase {
   private final SpoolIO spoolIO;
   private final BeltsIO beltsIO;
-  private final SpoolIO.SpoolIOInputs spoolInputs = new SpoolIO.SpoolIOInputs();
-  private final BeltsIO.BeltsIOInputs beltsInputs = new BeltsIO.BeltsIOInputs();
+  private final SpoolIOInputsAutoLogged spoolInputs = new SpoolIOInputsAutoLogged();
+  private final BeltsIOInputsAutoLogged beltsInputs = new BeltsIOInputsAutoLogged();
 
   public Intake(SpoolIO spoolIO, BeltsIO beltsIO) {
     this.spoolIO = spoolIO;

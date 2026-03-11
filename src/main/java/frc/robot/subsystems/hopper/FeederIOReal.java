@@ -6,8 +6,8 @@ import static frc.robot.Constants.HopperConstants.kLaserCanId;
 import au.grapplerobotics.LaserCan;
 import com.revrobotics.PersistMode;
 import com.revrobotics.REVLibError;
-import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import edu.wpi.first.math.filter.Debouncer;
@@ -15,8 +15,8 @@ import frc.robot.Constants.HopperConstants;
 
 /** Real hardware implementation of {@link FeederIO}. */
 public class FeederIOReal implements FeederIO {
-  private final SparkFlex feederFront;
-  private final SparkFlex feederBack;
+  private final SparkMax feederFront;
+  private final SparkMax feederBack;
 
   private final LaserCan laser;
 
@@ -29,8 +29,8 @@ public class FeederIOReal implements FeederIO {
    * @param feedBackCanId CAN ID for the back feeder (NEO Vortex/SparkFlex)
    */
   public FeederIOReal(int feedFrontCanId, int feedBackCanId) {
-    feederFront = new SparkFlex(feedFrontCanId, MotorType.kBrushless);
-    feederBack = new SparkFlex(feedBackCanId, MotorType.kBrushless);
+    feederFront = new SparkMax(feedFrontCanId, MotorType.kBrushless);
+    feederBack = new SparkMax(feedBackCanId, MotorType.kBrushless);
 
     var config = new SparkFlexConfig();
     config.idleMode(IdleMode.kBrake);

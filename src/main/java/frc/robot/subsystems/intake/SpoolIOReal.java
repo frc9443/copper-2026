@@ -5,8 +5,8 @@ import static edu.wpi.first.units.Units.*;
 import com.revrobotics.PersistMode;
 import com.revrobotics.REVLibError;
 import com.revrobotics.RelativeEncoder;
-import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import edu.wpi.first.math.filter.Debouncer;
@@ -23,7 +23,7 @@ public class SpoolIOReal implements SpoolIO {
    */
   private static final double EXTEND_VOLTS = 3.0;
 
-  private final SparkFlex motor;
+  private final SparkMax motor;
   private final RelativeEncoder encoder;
   private final DigitalInput retractLimitSwitch;
   private final DigitalInput extendLimitSwitch;
@@ -37,7 +37,7 @@ public class SpoolIOReal implements SpoolIO {
    * @param extendDioPort RoboRIO DIO port for the fully-extended limit switch
    */
   public SpoolIOReal(int canId, int retractDioPort, int extendDioPort) {
-    motor = new SparkFlex(canId, MotorType.kBrushless);
+    motor = new SparkMax(canId, MotorType.kBrushless);
     encoder = motor.getEncoder();
     retractLimitSwitch = new DigitalInput(retractDioPort);
     extendLimitSwitch = new DigitalInput(extendDioPort);

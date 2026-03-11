@@ -9,9 +9,9 @@ public class Shooter extends SubsystemBase {
   private final FlywheelIO flywheelIO;
   private final TurretIO turretIO;
 
-  private final TiltIO.TiltIOInputs tiltInputs = new TiltIO.TiltIOInputs();
-  private final FlywheelIO.FlywheelIOInputs flyInputs = new FlywheelIO.FlywheelIOInputs();
-  private final TurretIO.TurretIOInputs turretInputs = new TurretIO.TurretIOInputs();
+  private final TiltIOInputsAutoLogged tiltInputs = new TiltIOInputsAutoLogged();
+  private final FlywheelIOInputsAutoLogged flyInputs = new FlywheelIOInputsAutoLogged();
+  private final TurretIOInputsAutoLogged turretInputs = new TurretIOInputsAutoLogged();
 
   public Shooter(TiltIO tiltIO, FlywheelIO flywheelIO, TurretIO turretIO) {
     this.tiltIO = tiltIO;
