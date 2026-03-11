@@ -2,6 +2,7 @@ package frc.robot.subsystems.intake;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.littletonrobotics.junction.AutoLogOutput;
+import org.littletonrobotics.junction.Logger;
 
 /** Intake subsystem controlling retract spool and ingest belts. */
 public class Intake extends SubsystemBase {
@@ -19,6 +20,8 @@ public class Intake extends SubsystemBase {
   public void periodic() {
     spoolIO.updateInputs(spoolInputs);
     beltsIO.updateInputs(beltsInputs);
+    Logger.processInputs("Intake/Spool", spoolInputs);
+    Logger.processInputs("Intake/Belts", beltsInputs);
   }
 
   /** Returns true when the intake is fully extended (confirmed by the extended limit switch). */

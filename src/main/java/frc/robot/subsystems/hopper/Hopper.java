@@ -5,6 +5,7 @@ import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 import org.littletonrobotics.junction.AutoLogOutput;
+import org.littletonrobotics.junction.Logger;
 
 /** Subsystem for the hopper mechanism: drum + feeders + ball sensor. */
 public class Hopper extends SubsystemBase {
@@ -42,6 +43,8 @@ public class Hopper extends SubsystemBase {
     // Update inputs and read tunable speeds from NetworkTables
     drumIO.updateInputs(drumInputs);
     feederIO.updateInputs(feederInputs);
+    Logger.processInputs("Hopper/Drum", drumInputs);
+    Logger.processInputs("Hopper/Feeder", feederInputs);
     drumSpeed = drumSpeedEntry.getDouble(Constants.HopperConstants.kDrumDefaultSpeed);
     feederSpeed = feederSpeedEntry.getDouble(Constants.HopperConstants.kFeederDefaultSpeed);
   }

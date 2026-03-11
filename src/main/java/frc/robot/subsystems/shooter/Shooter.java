@@ -2,6 +2,7 @@ package frc.robot.subsystems.shooter;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.littletonrobotics.junction.AutoLogOutput;
+import org.littletonrobotics.junction.Logger;
 
 /** Shooter subsystem combining tilt and flywheel. */
 public class Shooter extends SubsystemBase {
@@ -24,6 +25,9 @@ public class Shooter extends SubsystemBase {
     tiltIO.updateInputs(tiltInputs);
     flywheelIO.updateInputs(flyInputs);
     turretIO.updateInputs(turretInputs);
+    Logger.processInputs("Shooter/Tilt", tiltInputs);
+    Logger.processInputs("Shooter/Flywheel", flyInputs);
+    Logger.processInputs("Shooter/Turret", turretInputs);
   }
 
   @AutoLogOutput
