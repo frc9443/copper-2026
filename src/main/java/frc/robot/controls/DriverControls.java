@@ -3,9 +3,12 @@ package frc.robot.controls;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.commands.DriveCommands;
 import frc.robot.subsystems.drive.Drive;
+import frc.robot.subsystems.hopper.Hopper;
+import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.vision.Vision;
 
 /** Encapsulates driver controller and its button bindings. */
@@ -24,7 +27,7 @@ public class DriverControls {
    * Configure button bindings that require subsystems. This moves driver-specific mappings out of
    * RobotContainer.
    */
-  public void configureBindings(Drive drive, Vision vision) {
+  public void configureBindings(Drive drive, Vision vision, Intake intake, Hopper hopper) {
     // Default command, normal field-relative drive
     drive.setDefaultCommand(
         DriveCommands.joystickDrive(
@@ -74,5 +77,34 @@ public class DriverControls {
                   // drive.run(0.0, aimController.calculate(vision.getTargetX(0).getRadians()));
                 },
                 drive));
+
+    // Intake controls: triggers control intake belts (right = ingest, left = out)
+    // We'll set a default command on the intake to continuously read trigger axes.
+    intake.setDefaultCommand(
+        new RunCommand(
+            () -> {
+              double left = controller.getLeftTriggerAxis();
+              double right = controller.getRightTriggerAxis();
+              // net speed: positive = ingest, negative = out
+              double net = right - left;
+              // deadzone
+              if (Math.abs(net) < 0.05) {
+                intake.stop();
+              } else {
+                intake.ingest(net);
+              }
+            },
+            intake));
+
+    // Bumpers control intake spool: left bumper extends (out), right bumper retracts (in)
+    controller
+        .leftBumper()
+        .whileTrue(Commands.run(() -> intake.extend(), intake))
+        .onFalse(Commands.runOnce(() -> intake.stop(), intake));
+
+    controller
+        .rightBumper()
+        .whileTrue(Commands.run(() -> intake.retract(), intake))
+        .onFalse(Commands.runOnce(() -> intake.stop(), intake));
   }
 }
