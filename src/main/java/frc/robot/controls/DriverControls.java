@@ -96,15 +96,15 @@ public class DriverControls {
             },
             intake));
 
-    // Bumpers control intake spool: left bumper extends (out), right bumper retracts (in)
+    // Bumpers control intake belts: left bumper ingest (forward), right bumper expel (reverse)
     controller
         .leftBumper()
-        .whileTrue(Commands.run(() -> intake.extend(), intake))
+        .whileTrue(Commands.run(() -> intake.ingest(), intake))
         .onFalse(Commands.runOnce(() -> intake.stop(), intake));
 
     controller
         .rightBumper()
-        .whileTrue(Commands.run(() -> intake.retract(), intake))
+        .whileTrue(Commands.run(() -> intake.expel(), intake))
         .onFalse(Commands.runOnce(() -> intake.stop(), intake));
   }
 }
