@@ -51,9 +51,9 @@ public class OperatorControls {
               shooter.setFlywheelOpenLoop(flySpeed, flySpeed);
 
               // X axis rotates turret, Y axis controls tilt/rock
-              shooter.setTurretOpenLoop(turretX);
+              shooter.setTurretOpenLoop(turretX / 3.0);
               // Invert Y if necessary (positive should raise by convention)
-              shooter.setTiltOpenLoop(-turretY);
+              shooter.setTiltOpenLoop(-turretY / 3.0);
             },
             shooter));
 

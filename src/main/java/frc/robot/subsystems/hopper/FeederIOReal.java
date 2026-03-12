@@ -71,8 +71,8 @@ public class FeederIOReal implements FeederIO {
 
   @Override
   public void setFeederOpenLoop(double output) {
-    feederFront.setVoltage(output * feederFront.getBusVoltage());
-    feederBack.setVoltage(output * feederBack.getBusVoltage());
+    feederFront.setVoltage(output * feederFront.getBusVoltage() * -1);
+    feederBack.setVoltage(output * feederBack.getBusVoltage() * -1);
   }
 
   @Override

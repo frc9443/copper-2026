@@ -89,8 +89,10 @@ public class DriverControls {
               // deadzone
               if (Math.abs(net) < 0.05) {
                 intake.stop();
+              } else if (net > 0) {
+                intake.extend();
               } else {
-                intake.ingest(net);
+                intake.retract();
               }
             },
             intake));

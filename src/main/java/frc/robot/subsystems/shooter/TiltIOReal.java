@@ -75,8 +75,8 @@ public class TiltIOReal implements TiltIO {
     inputs.rightCurrentAmps = rightCurrent.getValue();
 
     // Limit switches (true when pressed)
-    inputs.upperLimit = upperLimitSwitch.get();
-    inputs.lowerLimit = lowerLimitSwitch.get();
+    inputs.upperLimit = false; // upperLimitSwitch.get();
+    inputs.lowerLimit = false; // lowerLimitSwitch.get();
 
     // Safety: stop motors if either limit triggers
     if (inputs.upperLimit || inputs.lowerLimit) {

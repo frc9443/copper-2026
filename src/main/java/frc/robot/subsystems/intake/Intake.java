@@ -64,10 +64,10 @@ public class Intake extends SubsystemBase {
 
   /** Run the ingest belts at independent speeds. Will not run if the intake is fully retracted. */
   public void ingest(double outerSpeed, double innerSpeed) {
-    if (!spoolInputs.fullyExtended) {
-      beltsIO.stop();
-      return;
-    }
+    // if (!spoolInputs.fullyExtended) {
+    //   beltsIO.stop();
+    //   return;
+    // }
     beltsIO.setOpenLoop(outerSpeed, innerSpeed);
   }
 
