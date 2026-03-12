@@ -7,7 +7,6 @@ import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.commands.DriveCommands;
 import frc.robot.subsystems.drive.Drive;
-import frc.robot.subsystems.hopper.Hopper;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.vision.Vision;
 
@@ -27,7 +26,7 @@ public class DriverControls {
    * Configure button bindings that require subsystems. This moves driver-specific mappings out of
    * RobotContainer.
    */
-  public void configureBindings(Drive drive, Vision vision, Intake intake, Hopper hopper) {
+  public void configureBindings(Drive drive, Vision vision, Intake intake) {
     // Default command, normal field-relative drive
     drive.setDefaultCommand(
         DriveCommands.joystickDrive(
