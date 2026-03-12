@@ -193,7 +193,7 @@ public class RobotContainer {
         "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
 
     // Configure the button bindings (moved into controls package)
-    driverControls.configureBindings(drive, vision);
+    driverControls.configureBindings(drive, vision, intake);
     operatorControls.configureBindings(shooter, hopper);
   }
 

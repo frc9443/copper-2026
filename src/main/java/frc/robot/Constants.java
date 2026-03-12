@@ -49,6 +49,8 @@ public final class Constants {
 
     // RoboRIO DIO port for the spool fully-extended limit switch (TBD)
     public static final int kSpoolExtendedLimitSwitchDioPort = 1;
+    // Default tunable speed for intake belts (0..1)
+    public static final double kIngestDefaultSpeed = 0.6;
   }
 
   public static final class HopperConstants {
