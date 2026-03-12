@@ -57,11 +57,6 @@ public class SpoolIOReal implements SpoolIO {
     inputs.spoolPosition = Rotations.of(encoder.getPosition());
     inputs.appliedVolts = Volts.of(motor.getAppliedOutput() * motor.getBusVoltage());
     inputs.currentAmps = Amps.of(motor.getOutputCurrent());
-
-    // Safety: stop motor when either limit switch triggers
-    if (inputs.fullyRetracted || inputs.fullyExtended) {
-      motor.stopMotor();
-    }
   }
 
   @Override

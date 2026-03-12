@@ -20,7 +20,7 @@ public class IntakeTest {
     intake.ingest(1.0);
     // Belts sim should not run
     // assertEquals(
-        // 0.0, beltsSim.getOuterMotorOutput(), 1e-6, "Belts should not spin while retracted");
+    // 0.0, beltsSim.getOuterMotorOutput(), 1e-6, "Belts should not spin while retracted");
   }
 
   @Test

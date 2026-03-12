@@ -2,6 +2,8 @@ package frc.robot.subsystems.intake;
 
 import edu.wpi.first.networktables.NetworkTableEntry;
 import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
@@ -50,25 +52,52 @@ public class Intake extends SubsystemBase {
     return spoolInputs.fullyExtended;
   }
 
+  @AutoLogOutput
+  public boolean isRetracted() {
+    return spoolInputs.fullyRetracted;
+  }
+
   /** Command the spool to extend by actively unspooling at a controlled rate. */
-  public void extend() {
-    spoolIO.extend();
+  public Command extend() {
+    return Commands.run(
+            () -> {
+              spoolIO.extend();
+            },
+            this)
+        .until(() -> spoolInputs.fullyExtended)
+        .finallyDo(
+            () -> {
+              spoolIO.stop();
+            });
   }
 
   /** Command the spool to retract (motor reels in until limit switch activates). */
-  public void retract() {
+  public Command retract() {
     // Stop belts before retracting for safety
-    beltsIO.stop();
-    spoolIO.retract();
+    return Commands.run(
+            () -> {
+              beltsIO.stop();
+            },
+            this)
+        .andThen(
+            () -> {
+              spoolIO.retract();
+            },
+            this)
+        .until(() -> spoolInputs.fullyRetracted)
+        .finallyDo(
+            () -> {
+              spoolIO.stop();
+            });
   }
 
   /** Run the ingest belts at independent speeds. Will not run if the intake is fully retracted. */
   public void ingest(double outerSpeed, double innerSpeed) {
-    // if (!spoolInputs.fullyExtended) {
-    //   beltsIO.stop();
-    //   return;
-    // }
-    beltsIO.setOpenLoop(outerSpeed, innerSpeed);
+    if (spoolInputs.fullyRetracted) {
+      beltsIO.stop();
+    } else {
+      beltsIO.setOpenLoop(outerSpeed, innerSpeed);
+    }
   }
 
   /** Run the ingest belts at the same speed. Will not run if the intake is fully retracted. */
@@ -77,19 +106,19 @@ public class Intake extends SubsystemBase {
   }
 
   /** Run the ingest belts at the configured tunable speed (forward) using no-arg overload. */
-  public void ingest() {
-    ingest(ingestSpeed);
+  public Command ingest() {
+    return Commands.run(() -> ingest(ingestSpeed), this).finallyDo(() -> stop());
+  }
+
+  /** Expel balls at the configured tunable speed (reverse). */
+  public Command expel() {
+    return Commands.run(() -> ingest(-ingestSpeed), this).finallyDo(() -> stop());
   }
 
   /** Stop belts and halt any active spool movement, holding position in brake mode. */
   public void stop() {
     beltsIO.stop();
     spoolIO.stop();
-  }
-
-  /** Expel balls at the configured tunable speed (reverse). */
-  public void expel() {
-    ingest(-ingestSpeed, -ingestSpeed);
   }
 
   /** Expose the current tunable ingest speed for logging/tests */
