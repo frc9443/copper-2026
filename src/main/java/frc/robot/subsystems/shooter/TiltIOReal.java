@@ -47,12 +47,15 @@ public class TiltIOReal implements TiltIO {
     config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
     config.Commutation.MotorArrangement = MotorArrangementValue.Minion_JST;
     config.Commutation.AdvancedHallSupport = AdvancedHallSupportValue.Enabled;
-    // This is how we can configure soft limits based on position, if we assume we always start level:
+    // This is how we can configure soft limits based on position, if we assume we always start
+    // level:
     // TODO: need to measure how many rotations from level to our 22-degree target limit.
     //   config.SoftwareLimitSwitch.ForwardSoftLimitThreshold = Radians.of(10.5).in(Rotations);
     //   config.SoftwareLimitSwitch.ReverseSoftLimitThreshold = -Radians.of(10.5).in(Rotations)
-    // However, it would be better to wire limit switches into the FXS "gadgeteer" port (same as on Sparks...)
-    // which would allow us to use the direct hardware limits and not have to ensure turret always starts level.
+    // However, it would be better to wire limit switches into the FXS "gadgeteer" port (same as on
+    // Sparks...)
+    // which would allow us to use the direct hardware limits and not have to ensure turret always
+    // starts level.
     tryUntilOk(5, () -> leftMotor.getConfigurator().apply(config, 0.25));
     tryUntilOk(5, () -> rightMotor.getConfigurator().apply(config, 0.25));
 
@@ -87,8 +90,10 @@ public class TiltIOReal implements TiltIO {
     inputs.rightCurrentAmps = rightCurrent.getValue();
 
     // Limit switches (true when pressed)
-    inputs.upperLimit = false; // TODO: wire to one of the FXS gadgeteer ports and use hardware limit switch support
-    inputs.lowerLimit = false; // TODO: wire to one of the FXS gadgeteer ports and use hardware limit switch support
+    inputs.upperLimit =
+        false; // TODO: wire to one of the FXS gadgeteer ports and use hardware limit switch support
+    inputs.lowerLimit =
+        false; // TODO: wire to one of the FXS gadgeteer ports and use hardware limit switch support
 
     // Safety: stop motors if either limit triggers
     if (inputs.upperLimit || inputs.lowerLimit) {
