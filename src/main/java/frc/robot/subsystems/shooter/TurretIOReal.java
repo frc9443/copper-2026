@@ -55,7 +55,9 @@ public class TurretIOReal implements TurretIO {
     inputs.currentAmps = current.getValue();
 
     inputs.leftLimit = leftLimitSwitch.get();
-    inputs.rightLimit = false; // rightLimitSwitch.get();
+    inputs.rightLimit =
+        false; // rightLimitSwitch.get(); // Currently gearing, rightLimit is 10.5 radians from
+    // leftLimit
 
     if (inputs.leftLimit || inputs.rightLimit) {
       turretMotor.setControl(voltageRequest.withOutput(0.0));

@@ -61,20 +61,12 @@ public class SpoolIOReal implements SpoolIO {
 
   @Override
   public void extend() {
-    if (extendLimitSwitch.get()) {
-      motor.stopMotor();
-    } else {
-      motor.setVoltage(-EXTEND_VOLTS); // Actively unspool at a controlled rate
-    }
+    motor.setVoltage(-EXTEND_VOLTS); // Actively unspool at a controlled rate
   }
 
   @Override
   public void retract() {
-    if (retractLimitSwitch.get()) {
-      motor.stopMotor();
-    } else {
-      motor.setVoltage(RETRACT_VOLTS);
-    }
+    motor.setVoltage(RETRACT_VOLTS);
   }
 
   @Override

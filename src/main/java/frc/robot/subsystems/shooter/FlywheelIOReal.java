@@ -75,8 +75,8 @@ public class FlywheelIOReal implements FlywheelIO {
 
   @Override
   public void setOpenLoop(double outerSpeed, double innerSpeed) {
-    outerMotor.setControl(voltageRequest.withOutput(outerSpeed * -12.0));
-    innerMotor.setControl(voltageRequest.withOutput(innerSpeed * -12.0));
+    outerMotor.setControl(voltageRequest.withOutput(outerSpeed * -4.0));
+    innerMotor.setControl(voltageRequest.withOutput(innerSpeed * -4.0));
   }
 
   @Override

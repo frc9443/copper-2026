@@ -59,7 +59,7 @@ public class DrumIOReal implements DrumIO {
 
   @Override
   public void setDrumOpenLoop(double output) {
-    drumMotor.setControl(drumVoltageRequest.withOutput(output * 12.0));
+    drumMotor.setControl(drumVoltageRequest.withOutput(output * 3.0));
   }
 
   @Override
