@@ -1,6 +1,7 @@
 package frc.robot.subsystems.hopper;
 
 import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
+import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.util.PhoenixUtil.*;
 
 import com.ctre.phoenix6.BaseStatusSignal;
@@ -10,7 +11,9 @@ import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
+import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
@@ -23,6 +26,7 @@ import edu.wpi.first.units.measure.Voltage;
 /** Real hardware implementation of {@link DrumIO}. */
 public class DrumIOReal implements DrumIO {
   private final TalonFX drumMotor;
+  private final VoltageOut rawVoltageRequest = new VoltageOut(0);
   private final MotionMagicVelocityVoltage drumVoltageRequest = new MotionMagicVelocityVoltage(10);
   private final StatusSignal<AngularVelocity> drumVelocity;
   private final StatusSignal<Voltage> drumAppliedVolts;
@@ -71,7 +75,8 @@ public class DrumIOReal implements DrumIO {
 
   @Override
   public void setDrumOpenLoop(double output) {
-    drumMotor.setControl(drumVoltageRequest);
+    // drumMotor.setControl(drumVoltageRequest);
+    drumMotor.setControl(rawVoltageRequest.withOutput(Volts.of(8.0)));
   }
 
   @Override
