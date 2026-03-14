@@ -1,7 +1,6 @@
 package frc.robot.subsystems.hopper;
 
-import edu.wpi.first.networktables.NetworkTableEntry;
-import edu.wpi.first.networktables.NetworkTableInstance;
+import frc.robot.util.LoggedTunableNumber;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 import org.littletonrobotics.junction.AutoLogOutput;
@@ -14,44 +13,29 @@ public class Hopper extends SubsystemBase {
   private final DrumIOInputsAutoLogged drumInputs = new DrumIOInputsAutoLogged();
   private final FeederIOInputsAutoLogged feederInputs = new FeederIOInputsAutoLogged();
 
-  // NetworkTable entries for tunable speeds (AdvantageKit / NetworkTables)
-  private final NetworkTableEntry drumSpeedEntry;
-  private final NetworkTableEntry feederSpeedEntry;
-
-  // Cached tunable values
-  private volatile double drumSpeed;
-  private volatile double feederSpeed;
+  // Tunable numbers for drum and feeder speeds
+  private static final LoggedTunableNumber kDrumSpeed =
+    new LoggedTunableNumber("Hopper/DrumSpeed", Constants.HopperConstants.kDrumDefaultSpeed);
+  private static final LoggedTunableNumber kFeederSpeed =
+    new LoggedTunableNumber("Hopper/FeederSpeed", Constants.HopperConstants.kFeederDefaultSpeed);
 
   public Hopper(DrumIO drumIO, FeederIO feederIO) {
     this.drumIO = drumIO;
     this.feederIO = feederIO;
-    var nt = NetworkTableInstance.getDefault().getTable("Tuning").getSubTable("Hopper");
-    drumSpeedEntry = nt.getEntry("DrumSpeed");
-    feederSpeedEntry = nt.getEntry("FeederSpeed");
-
-    // Initialize network table entries with defaults from Constants
-    drumSpeedEntry.setDouble(Constants.HopperConstants.kDrumDefaultSpeed);
-    feederSpeedEntry.setDouble(Constants.HopperConstants.kFeederDefaultSpeed);
-
-    // Initialize cached values
-    drumSpeed = drumSpeedEntry.getDouble(Constants.HopperConstants.kDrumDefaultSpeed);
-    feederSpeed = feederSpeedEntry.getDouble(Constants.HopperConstants.kFeederDefaultSpeed);
+  // No NetworkTables setup needed; tunable numbers are handled by AdvantageKit
   }
 
   @Override
   public void periodic() {
-    // Update inputs and read tunable speeds from NetworkTables
-    drumIO.updateInputs(drumInputs);
-    feederIO.updateInputs(feederInputs);
-    Logger.processInputs("Hopper/Drum", drumInputs);
-    Logger.processInputs("Hopper/Feeder", feederInputs);
-    drumSpeed = drumSpeedEntry.getDouble(Constants.HopperConstants.kDrumDefaultSpeed);
-    feederSpeed = feederSpeedEntry.getDouble(Constants.HopperConstants.kFeederDefaultSpeed);
+  drumIO.updateInputs(drumInputs);
+  feederIO.updateInputs(feederInputs);
+  Logger.processInputs("Hopper/Drum", drumInputs);
+  Logger.processInputs("Hopper/Feeder", feederInputs);
   }
 
   /** Turn the drum on at the configured tunable speed. */
   public void drumOn() {
-    drumIO.setDrumOpenLoop(drumSpeed);
+  drumIO.setDrumOpenLoop(kDrumSpeed.get());
   }
 
   /** Turn the drum off. */
@@ -61,12 +45,12 @@ public class Hopper extends SubsystemBase {
 
   /** Run feeders forward (toward shooter) at matched tunable speed. */
   public void feederForward() {
-    feederIO.setFeederOpenLoop(feederSpeed);
+  feederIO.setFeederOpenLoop(kFeederSpeed.get());
   }
 
   /** Run feeders in reverse (spit) at matched tunable speed. */
   public void feederReverse() {
-    feederIO.setFeederOpenLoop(-feederSpeed);
+  feederIO.setFeederOpenLoop(-kFeederSpeed.get());
   }
 
   /** Stop feeders (and optionally drum). */
@@ -98,11 +82,11 @@ public class Hopper extends SubsystemBase {
   // Expose current tunable values for tests/logging
   @AutoLogOutput(key = "Hopper/Tunable/DrumSpeed")
   public double getTunableDrumSpeed() {
-    return drumSpeed;
+    return kDrumSpeed.get();
   }
 
   @AutoLogOutput(key = "Hopper/Tunable/FeederSpeed")
   public double getTunableFeederSpeed() {
-    return feederSpeed;
+    return kFeederSpeed.get();
   }
 }
