@@ -1,7 +1,7 @@
 package frc.robot.subsystems.hopper;
 
+import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
-import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.util.PhoenixUtil.*;
 
 import com.ctre.phoenix6.BaseStatusSignal;
@@ -12,7 +12,6 @@ import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
-import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
@@ -24,9 +23,11 @@ import edu.wpi.first.units.measure.Voltage;
 
 /** Real hardware implementation of {@link DrumIO}. */
 public class DrumIOReal implements DrumIO {
+
+  final double DRUM_GEAR_RATIO = 48.0 / 20.0;
+
   private final TalonFX drumMotor;
-  private final VoltageOut rawVoltageRequest = new VoltageOut(0);
-  private final MotionMagicVelocityVoltage drumVoltageRequest = new MotionMagicVelocityVoltage(10);
+  private final MotionMagicVelocityVoltage drumRunner = new MotionMagicVelocityVoltage(RotationsPerSecond.of(2.5 * DRUM_GEAR_RATIO));
   private final StatusSignal<AngularVelocity> drumVelocity;
   private final StatusSignal<Voltage> drumAppliedVolts;
   private final StatusSignal<Current> drumCurrent;
@@ -50,8 +51,8 @@ public class DrumIOReal implements DrumIO {
                     .withInverted(InvertedValue.CounterClockwise_Positive))
             .withMotionMagic(
                 new MotionMagicConfigs()
-                    .withMotionMagicAcceleration(RotationsPerSecondPerSecond.of(4.0))
-                    .withMotionMagicJerk(100.0))
+                    .withMotionMagicAcceleration(RotationsPerSecondPerSecond.of(2.5 * DRUM_GEAR_RATIO))
+                    .withMotionMagicJerk(5.0))
             .withSlot0(new Slot0Configs().withKP(6.0).withKI(0.0).withKD(0.0).withKV(0.0));
     tryUntilOk(5, () -> drumMotor.getConfigurator().apply(talonCfg, 0.25));
 
@@ -75,7 +76,7 @@ public class DrumIOReal implements DrumIO {
   @Override
   public void setDrumOpenLoop(double output) {
     // drumMotor.setControl(drumVoltageRequest);
-    drumMotor.setControl(rawVoltageRequest.withOutput(Volts.of(0.0)));
+    drumMotor.setControl(drumRunner);
   }
 
   @Override
