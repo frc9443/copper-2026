@@ -49,7 +49,7 @@ public class DrumIOReal implements DrumIO {
                 new MotionMagicConfigs()
                     .withMotionMagicAcceleration(RotationsPerSecondPerSecond.of(4.0))
                     .withMotionMagicJerk(100.0))
-            .withSlot0(new Slot0Configs().withKP(1.0).withKI(0.0).withKD(0.0).withKV(0.0));
+            .withSlot0(new Slot0Configs().withKP(6.0).withKI(0.0).withKD(0.0).withKV(0.0));
     tryUntilOk(5, () -> drumMotor.getConfigurator().apply(talonCfg, 0.25));
 
     drumVelocity = drumMotor.getVelocity();
