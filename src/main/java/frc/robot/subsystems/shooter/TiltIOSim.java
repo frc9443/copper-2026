@@ -5,12 +5,15 @@ import static edu.wpi.first.units.Units.*;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
+import frc.robot.util.LoggedTunableNumber;
 
 /** Simulated implementation of {@link TiltIO} using two DCMotorSim instances. */
 public class TiltIOSim implements TiltIO {
   private static final DCMotor TILT_MOTOR = DCMotor.getKrakenX60Foc(1);
-  private static final double TILT_MOI = 0.001;
-  private static final double TILT_GEAR_RATIO = 1.0;
+  private static final LoggedTunableNumber kTiltMOI =
+      new LoggedTunableNumber("Shooter/TiltMOI", 0.001);
+  private static final LoggedTunableNumber kTiltGearRatio =
+      new LoggedTunableNumber("Shooter/TiltGearRatio", 1.0);
 
   private final DCMotorSim leftSim;
   private final DCMotorSim rightSim;
@@ -21,10 +24,12 @@ public class TiltIOSim implements TiltIO {
   public TiltIOSim() {
     leftSim =
         new DCMotorSim(
-            LinearSystemId.createDCMotorSystem(TILT_MOTOR, TILT_MOI, TILT_GEAR_RATIO), TILT_MOTOR);
+            LinearSystemId.createDCMotorSystem(TILT_MOTOR, kTiltMOI.get(), kTiltGearRatio.get()),
+            TILT_MOTOR);
     rightSim =
         new DCMotorSim(
-            LinearSystemId.createDCMotorSystem(TILT_MOTOR, TILT_MOI, TILT_GEAR_RATIO), TILT_MOTOR);
+            LinearSystemId.createDCMotorSystem(TILT_MOTOR, kTiltMOI.get(), kTiltGearRatio.get()),
+            TILT_MOTOR);
   }
 
   @Override

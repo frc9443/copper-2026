@@ -1,13 +1,12 @@
 package frc.robot.subsystems.shooter;
 
-import frc.robot.util.LoggedTunableNumber;
-
 import static edu.wpi.first.units.Units.Radians;
 
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
@@ -79,9 +78,9 @@ public class Shooter extends SubsystemBase {
       return false;
     }
     // Calculate travel as Angle difference
-  Angle turretTravel = turretInputs.position.minus(turretLeftReference);
-  boolean simulatedRightLimit = turretTravel.gte(Radians.of(kTurretRightLimitOffset.get()));
-  return simulatedRightLimit;
+    Angle turretTravel = turretInputs.position.minus(turretLeftReference);
+    boolean simulatedRightLimit = turretTravel.gte(Radians.of(kTurretRightLimitOffset.get()));
+    return simulatedRightLimit;
   }
 
   /** Run tilt motors open-loop (positive raises). */

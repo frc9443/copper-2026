@@ -1,9 +1,9 @@
 package frc.robot.subsystems.intake;
 
-import frc.robot.util.LoggedTunableNumber;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
@@ -16,20 +16,20 @@ public class Intake extends SubsystemBase {
 
   // Tunable number for ingest speed
   private static final LoggedTunableNumber kIngestSpeed =
-      new LoggedTunableNumber("Intake/IngestSpeed", frc.robot.Constants.IntakeConstants.kIngestDefaultSpeed);
+      new LoggedTunableNumber(
+          "Intake/IngestSpeed", frc.robot.Constants.IntakeConstants.kIngestDefaultSpeed);
 
   public Intake(SpoolIO spoolIO, BeltsIO beltsIO) {
     this.spoolIO = spoolIO;
     this.beltsIO = beltsIO;
-  // No NetworkTables setup needed; tunable number is handled by AdvantageKit
   }
 
   @Override
   public void periodic() {
-  spoolIO.updateInputs(spoolInputs);
-  beltsIO.updateInputs(beltsInputs);
-  Logger.processInputs("Intake/Spool", spoolInputs);
-  Logger.processInputs("Intake/Belts", beltsInputs);
+    spoolIO.updateInputs(spoolInputs);
+    beltsIO.updateInputs(beltsInputs);
+    Logger.processInputs("Intake/Spool", spoolInputs);
+    Logger.processInputs("Intake/Belts", beltsInputs);
   }
 
   /** Returns true when the intake is fully extended (confirmed by the extended limit switch). */
@@ -83,12 +83,12 @@ public class Intake extends SubsystemBase {
 
   /** Run the ingest belts at the configured tunable speed (forward) using no-arg overload. */
   public Command ingest() {
-  return Commands.run(() -> ingest(kIngestSpeed.get()), this).finallyDo(() -> stop());
+    return Commands.run(() -> ingest(kIngestSpeed.get()), this).finallyDo(() -> stop());
   }
 
   /** Expel balls at the configured tunable speed (reverse). */
   public Command expel() {
-  return Commands.run(() -> ingest(-kIngestSpeed.get()), this).finallyDo(() -> stop());
+    return Commands.run(() -> ingest(-kIngestSpeed.get()), this).finallyDo(() -> stop());
   }
 
   /** Stop belts and halt any active spool movement, holding position in brake mode. */

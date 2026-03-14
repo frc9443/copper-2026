@@ -20,15 +20,17 @@ import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
+import frc.robot.util.LoggedTunableNumber;
 
 /** Real hardware implementation of {@link DrumIO}. */
 public class DrumIOReal implements DrumIO {
-
-  final double DRUM_GEAR_RATIO = 48.0 / 20.0;
+  // Tunable gear ratio for drum
+  private static final LoggedTunableNumber kDrumGearRatio =
+      new LoggedTunableNumber("Hopper/DrumGearRatio", 48.0 / 20.0);
 
   private final TalonFX drumMotor;
   private final MotionMagicVelocityVoltage drumRunner =
-      new MotionMagicVelocityVoltage(RotationsPerSecond.of(2.5 * DRUM_GEAR_RATIO));
+      new MotionMagicVelocityVoltage(RotationsPerSecond.of(2.5 * kDrumGearRatio.get()));
   private final StatusSignal<AngularVelocity> drumVelocity;
   private final StatusSignal<Voltage> drumAppliedVolts;
   private final StatusSignal<Current> drumCurrent;
@@ -53,7 +55,7 @@ public class DrumIOReal implements DrumIO {
             .withMotionMagic(
                 new MotionMagicConfigs()
                     .withMotionMagicAcceleration(
-                        RotationsPerSecondPerSecond.of(2.5 * DRUM_GEAR_RATIO))
+                        RotationsPerSecondPerSecond.of(2.5 * kDrumGearRatio.get()))
                     .withMotionMagicJerk(5.0))
             .withSlot0(new Slot0Configs().withKP(6.0).withKI(0.0).withKD(0.0).withKV(0.0));
     tryUntilOk(5, () -> drumMotor.getConfigurator().apply(talonCfg, 0.25));

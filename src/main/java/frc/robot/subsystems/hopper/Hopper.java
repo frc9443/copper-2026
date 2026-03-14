@@ -1,8 +1,8 @@
 package frc.robot.subsystems.hopper;
 
-import frc.robot.util.LoggedTunableNumber;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
+import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
@@ -15,27 +15,26 @@ public class Hopper extends SubsystemBase {
 
   // Tunable numbers for drum and feeder speeds
   private static final LoggedTunableNumber kDrumSpeed =
-    new LoggedTunableNumber("Hopper/DrumSpeed", Constants.HopperConstants.kDrumDefaultSpeed);
+      new LoggedTunableNumber("Hopper/DrumSpeed", Constants.HopperConstants.kDrumDefaultSpeed);
   private static final LoggedTunableNumber kFeederSpeed =
-    new LoggedTunableNumber("Hopper/FeederSpeed", Constants.HopperConstants.kFeederDefaultSpeed);
+      new LoggedTunableNumber("Hopper/FeederSpeed", Constants.HopperConstants.kFeederDefaultSpeed);
 
   public Hopper(DrumIO drumIO, FeederIO feederIO) {
     this.drumIO = drumIO;
     this.feederIO = feederIO;
-  // No NetworkTables setup needed; tunable numbers are handled by AdvantageKit
   }
 
   @Override
   public void periodic() {
-  drumIO.updateInputs(drumInputs);
-  feederIO.updateInputs(feederInputs);
-  Logger.processInputs("Hopper/Drum", drumInputs);
-  Logger.processInputs("Hopper/Feeder", feederInputs);
+    drumIO.updateInputs(drumInputs);
+    feederIO.updateInputs(feederInputs);
+    Logger.processInputs("Hopper/Drum", drumInputs);
+    Logger.processInputs("Hopper/Feeder", feederInputs);
   }
 
   /** Turn the drum on at the configured tunable speed. */
   public void drumOn() {
-  drumIO.setDrumOpenLoop(kDrumSpeed.get());
+    drumIO.setDrumOpenLoop(kDrumSpeed.get());
   }
 
   /** Turn the drum off. */
@@ -45,12 +44,12 @@ public class Hopper extends SubsystemBase {
 
   /** Run feeders forward (toward shooter) at matched tunable speed. */
   public void feederForward() {
-  feederIO.setFeederOpenLoop(kFeederSpeed.get());
+    feederIO.setFeederOpenLoop(kFeederSpeed.get());
   }
 
   /** Run feeders in reverse (spit) at matched tunable speed. */
   public void feederReverse() {
-  feederIO.setFeederOpenLoop(-kFeederSpeed.get());
+    feederIO.setFeederOpenLoop(-kFeederSpeed.get());
   }
 
   /** Stop feeders (and optionally drum). */
