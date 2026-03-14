@@ -40,11 +40,13 @@ public class TurretIOReal implements TurretIO {
   public TurretIOReal(int canId, int leftLimitDio, int rightLimitDio) {
     turretMotor = new TalonFX(canId);
 
-    TalonFXConfiguration config = new TalonFXConfiguration().withCurrentLimits(
-      new CurrentLimitsConfigs()
-      .withSupplyCurrentLimit(Amps.of(35.0))
-      .withSupplyCurrentLimitEnable(true));
-    
+    TalonFXConfiguration config =
+        new TalonFXConfiguration()
+            .withCurrentLimits(
+                new CurrentLimitsConfigs()
+                    .withSupplyCurrentLimit(Amps.of(35.0))
+                    .withSupplyCurrentLimitEnable(true));
+
     tryUntilOk(5, () -> turretMotor.getConfigurator().apply(config, 0.25));
 
     position = turretMotor.getPosition();

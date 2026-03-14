@@ -60,7 +60,7 @@ public class TiltIOReal implements TiltIO {
     // (same as on Sparks...)
     // which would allow us to use the direct hardware limits
     // and not have to ensure turret always starts level.
-    
+
     config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
     tryUntilOk(5, () -> leftMotor.getConfigurator().apply(config, 0.25));
     config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
