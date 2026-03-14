@@ -42,10 +42,10 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": 88.85696472488024
   },
   "reversed": false,
-  "folder": "auto 2",
+  "folder": "2-0",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 0.0

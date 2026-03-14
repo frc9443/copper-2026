@@ -45,7 +45,7 @@
     "rotation": 90.0
   },
   "reversed": false,
-  "folder": "auto 4",
+  "folder": "4-0",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 0.0

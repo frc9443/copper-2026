@@ -3,12 +3,14 @@
   "robotLength": 0.9,
   "holonomicMode": true,
   "pathFolders": [
-    "auto 4",
-    "auto 1",
-    "auto 2",
-    "auto 3"
+    "1-0",
+    "2-0",
+    "3-0",
+    "4-0"
   ],
-  "autoFolders": [],
+  "autoFolders": [
+    "1-4 Rebuilt Auto's"
+  ],
   "defaultMaxVel": 3.0,
   "defaultMaxAccel": 3.0,
   "defaultMaxAngVel": 540.0,

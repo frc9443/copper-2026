@@ -30,11 +30,33 @@
   ],
   "rotationTargets": [
     {
+      "waypointRelativePos": 0.5,
+      "rotationDegrees": -43.05848704034982
+    },
+    {
       "waypointRelativePos": 0.63,
       "rotationDegrees": -43.55663481520429
+    },
+    {
+      "waypointRelativePos": 0.738746690203005,
+      "rotationDegrees": -46.46639180953431
     }
   ],
-  "constraintZones": [],
+  "constraintZones": [
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 0.30915178571428575,
+      "maxWaypointRelativePos": 0.8091517857142858,
+      "constraints": {
+        "maxVelocity": 2.0,
+        "maxAcceleration": 3.0,
+        "maxAngularVelocity": 540.0,
+        "maxAngularAcceleration": 720.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    }
+  ],
   "pointTowardsZones": [],
   "eventMarkers": [],
   "globalConstraints": {
@@ -50,7 +72,7 @@
     "rotation": 0.0
   },
   "reversed": false,
-  "folder": "auto 2",
+  "folder": "2-0",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 0.0
