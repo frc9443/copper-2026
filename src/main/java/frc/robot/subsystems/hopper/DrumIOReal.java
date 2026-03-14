@@ -1,10 +1,14 @@
 package frc.robot.subsystems.hopper;
 
+import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 import static frc.robot.util.PhoenixUtil.*;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.MotionMagicConfigs;
+import com.ctre.phoenix6.configs.MotorOutputConfigs;
+import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
 import com.ctre.phoenix6.hardware.ParentDevice;
@@ -35,9 +39,17 @@ public class DrumIOReal implements DrumIO {
   public DrumIOReal(int drumCanId, CANBus canbus) {
     drumMotor = new TalonFX(drumCanId, canbus);
 
-    var talonCfg = new TalonFXConfiguration();
-    talonCfg.MotorOutput.NeutralMode = NeutralModeValue.Coast;
-    talonCfg.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+    var talonCfg =
+        new TalonFXConfiguration()
+            .withMotorOutput(
+                new MotorOutputConfigs()
+                    .withNeutralMode(NeutralModeValue.Coast)
+                    .withInverted(InvertedValue.CounterClockwise_Positive))
+            .withMotionMagic(
+                new MotionMagicConfigs()
+                    .withMotionMagicAcceleration(RotationsPerSecondPerSecond.of(4.0))
+                    .withMotionMagicJerk(100.0))
+            .withSlot0(new Slot0Configs().withKP(1.0).withKI(0.0).withKD(0.0).withKV(0.0));
     tryUntilOk(5, () -> drumMotor.getConfigurator().apply(talonCfg, 0.25));
 
     drumVelocity = drumMotor.getVelocity();

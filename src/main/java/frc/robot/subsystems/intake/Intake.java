@@ -74,21 +74,11 @@ public class Intake extends SubsystemBase {
   /** Command the spool to retract (motor reels in until limit switch activates). */
   public Command retract() {
     // Stop belts before retracting for safety
-    return Commands.run(
-            () -> {
-              beltsIO.stop();
-            },
-            this)
+    return Commands.runOnce(() -> beltsIO.stop(), this)
         .andThen(
-            () -> {
-              spoolIO.retract();
-            },
-            this)
-        .until(() -> spoolInputs.fullyRetracted)
-        .finallyDo(
-            () -> {
-              spoolIO.stop();
-            });
+            Commands.run(() -> spoolIO.retract(), this)
+                .until(() -> spoolInputs.fullyRetracted)
+                .finallyDo(() -> spoolIO.stop()));
   }
 
   /** Run the ingest belts at independent speeds. Will not run if the intake is fully retracted. */
