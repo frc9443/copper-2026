@@ -27,7 +27,8 @@ public class DrumIOReal implements DrumIO {
   final double DRUM_GEAR_RATIO = 48.0 / 20.0;
 
   private final TalonFX drumMotor;
-  private final MotionMagicVelocityVoltage drumRunner = new MotionMagicVelocityVoltage(RotationsPerSecond.of(2.5 * DRUM_GEAR_RATIO));
+  private final MotionMagicVelocityVoltage drumRunner =
+      new MotionMagicVelocityVoltage(RotationsPerSecond.of(2.5 * DRUM_GEAR_RATIO));
   private final StatusSignal<AngularVelocity> drumVelocity;
   private final StatusSignal<Voltage> drumAppliedVolts;
   private final StatusSignal<Current> drumCurrent;
@@ -51,7 +52,8 @@ public class DrumIOReal implements DrumIO {
                     .withInverted(InvertedValue.CounterClockwise_Positive))
             .withMotionMagic(
                 new MotionMagicConfigs()
-                    .withMotionMagicAcceleration(RotationsPerSecondPerSecond.of(2.5 * DRUM_GEAR_RATIO))
+                    .withMotionMagicAcceleration(
+                        RotationsPerSecondPerSecond.of(2.5 * DRUM_GEAR_RATIO))
                     .withMotionMagicJerk(5.0))
             .withSlot0(new Slot0Configs().withKP(6.0).withKI(0.0).withKD(0.0).withKV(0.0));
     tryUntilOk(5, () -> drumMotor.getConfigurator().apply(talonCfg, 0.25));
@@ -76,7 +78,11 @@ public class DrumIOReal implements DrumIO {
   @Override
   public void setDrumOpenLoop(double output) {
     // drumMotor.setControl(drumVoltageRequest);
-    drumMotor.setControl(drumRunner);
+    if (output > 0.1) {
+      drumMotor.setControl(drumRunner);
+    } else {
+      drumMotor.stopMotor();
+    }
   }
 
   @Override

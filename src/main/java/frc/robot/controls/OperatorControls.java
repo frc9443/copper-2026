@@ -65,27 +65,29 @@ public class OperatorControls {
                 () -> {
                   // Only run feeders while held; drum state is controlled by toggle (button 5)
                   hopper.feederForward();
+                  hopper.drumOn();
                 },
                 hopper))
         .onFalse(
             Commands.runOnce(
                 () -> {
                   hopper.feederStop();
+                  hopper.drumOff();
                 },
                 hopper));
 
     // Button 5: toggle drum on/off each press
-    JoystickButton drumToggle = new JoystickButton(controller, 5);
-    drumToggle.onTrue(
-        Commands.runOnce(
-            () -> {
-              drumEnabled = !drumEnabled;
-              if (drumEnabled) {
-                hopper.drumOn();
-              } else {
-                hopper.drumOff();
-              }
-            },
-            hopper));
+    // JoystickButton drumToggle = new JoystickButton(controller, 5);
+    // drumToggle.onTrue(
+    //     Commands.runOnce(
+    //         () -> {
+    //           drumEnabled = !drumEnabled;
+    //           if (drumEnabled) {
+    //             hopper.drumOn();
+    //           } else {
+    //             hopper.drumOff();
+    //           }
+    //         },
+    //         hopper));
   }
 }
