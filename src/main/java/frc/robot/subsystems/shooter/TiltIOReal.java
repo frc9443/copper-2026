@@ -48,15 +48,19 @@ public class TiltIOReal implements TiltIO {
     config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
     config.Commutation.MotorArrangement = MotorArrangementValue.Minion_JST;
     config.Commutation.AdvancedHallSupport = AdvancedHallSupportValue.Enabled;
+    config.CurrentLimits.SupplyCurrentLimit = 40.0;
+    config.CurrentLimits.SupplyCurrentLimitEnable = true;
+
     // This is how we can configure soft limits based on position, if we assume we always start
     // level:
     // TODO: need to measure how many rotations from level to our 22-degree target limit.
     //   config.SoftwareLimitSwitch.ForwardSoftLimitThreshold = Radians.of(10.5).in(Rotations);
     //   config.SoftwareLimitSwitch.ReverseSoftLimitThreshold = -Radians.of(10.5).in(Rotations)
-    // However, it would be better to wire limit switches into the FXS "gadgeteer" port (same as on
-    // Sparks...)
-    // which would allow us to use the direct hardware limits and not have to ensure turret always
-    // starts level.
+    // However, it would be better to wire limit switches into the FXS "gadgeteer" port
+    // (same as on Sparks...)
+    // which would allow us to use the direct hardware limits
+    // and not have to ensure turret always starts level.
+    
     config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
     tryUntilOk(5, () -> leftMotor.getConfigurator().apply(config, 0.25));
     config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;

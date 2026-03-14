@@ -1,12 +1,16 @@
 package frc.robot.subsystems.shooter;
 
+import static edu.wpi.first.units.Units.Amps;
 import static frc.robot.util.PhoenixUtil.*;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
+import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -37,8 +41,14 @@ public class FlywheelIOReal implements FlywheelIO {
     outerMotor = new TalonFX(outerCanId);
     innerMotor = new TalonFX(innerCanId);
 
-    var config = new com.ctre.phoenix6.configs.TalonFXConfiguration();
-    config.MotorOutput.NeutralMode = com.ctre.phoenix6.signals.NeutralModeValue.Coast;
+    var config =
+        new com.ctre.phoenix6.configs.TalonFXConfiguration()
+            .withMotorOutput(new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Coast))
+            .withCurrentLimits(
+                new CurrentLimitsConfigs()
+                    .withSupplyCurrentLimit(Amps.of(30.0))
+                    .withSupplyCurrentLimitEnable(true));
+
     tryUntilOk(5, () -> outerMotor.getConfigurator().apply(config, 0.25));
     tryUntilOk(5, () -> innerMotor.getConfigurator().apply(config, 0.25));
 

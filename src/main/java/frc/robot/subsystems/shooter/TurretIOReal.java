@@ -1,7 +1,12 @@
 package frc.robot.subsystems.shooter;
 
+import static edu.wpi.first.units.Units.Amps;
+import static frc.robot.util.PhoenixUtil.tryUntilOk;
+
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -34,6 +39,13 @@ public class TurretIOReal implements TurretIO {
    */
   public TurretIOReal(int canId, int leftLimitDio, int rightLimitDio) {
     turretMotor = new TalonFX(canId);
+
+    TalonFXConfiguration config = new TalonFXConfiguration().withCurrentLimits(
+      new CurrentLimitsConfigs()
+      .withSupplyCurrentLimit(Amps.of(35.0))
+      .withSupplyCurrentLimitEnable(true));
+    
+    tryUntilOk(5, () -> turretMotor.getConfigurator().apply(config, 0.25));
 
     position = turretMotor.getPosition();
     appliedVolts = turretMotor.getMotorVoltage();

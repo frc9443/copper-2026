@@ -103,10 +103,10 @@ public class Shooter extends SubsystemBase {
     Angle turretTravel = Radians.of(0);
     boolean simulatedRightLimit = false;
     if (turretLeftReference != null) {
-     turretTravel = turretInputs.position.minus(turretLeftReference);
+      turretTravel = turretInputs.position.minus(turretLeftReference);
       simulatedRightLimit = turretTravel.gte(Radians.of(kTurretRightLimitOffset.get()));
-   }
-   if (speed > 0 && simulatedRightLimit) {
+    }
+    if (speed > 0 && simulatedRightLimit) {
       turretIO.stop();
       return;
     }
@@ -134,7 +134,7 @@ public class Shooter extends SubsystemBase {
    */
   public Command resetTurretLeft() {
     return Commands.run(
-            () -> setTurretOpenLoop(-0.5), // Move left at moderate speed
+            () -> setTurretOpenLoop(-0.2), // Move left at moderate speed
             this)
         .until(() -> turretInputs.leftLimit)
         .finallyDo(this::stop);
