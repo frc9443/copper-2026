@@ -125,7 +125,7 @@ public class RobotContainer {
                 // new DrumIOReal(kDrumCanId, kHopperCanbus),
                 // new FeederIOReal(kFeedFrontCanId, kFeedBackCanId));
                 new DrumIO() {}, // Disabled hopper while we're waiting for repair.  TODO revert when fixed!
-                new FeederIO() {};
+                new FeederIO() {});
 
         // Shooter: tilt (TalonFXS x2), flywheels (TalonFX x2), turret (Kraken X44 TalonFX)
         shooter =
