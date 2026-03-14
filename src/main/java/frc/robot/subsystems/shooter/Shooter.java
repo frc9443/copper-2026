@@ -100,9 +100,13 @@ public class Shooter extends SubsystemBase {
   /** Spin turret open-loop (positive direction). Respects turret limit switches. */
   public void setTurretOpenLoop(double speed) {
     // Use simulated right limit
-    Angle turretTravel = turretInputs.position.minus(turretLeftReference);
-    boolean simulatedRightLimit = turretTravel.gte(Radians.of(kTurretRightLimitOffset.get()));
-    if (speed > 0 && simulatedRightLimit) {
+    Angle turretTravel = Radians.of(0);
+    boolean simulatedRightLimit = false;
+    if (turretLeftReference != null) {
+     turretTravel = turretInputs.position.minus(turretLeftReference);
+      simulatedRightLimit = turretTravel.gte(Radians.of(kTurretRightLimitOffset.get()));
+   }
+   if (speed > 0 && simulatedRightLimit) {
       turretIO.stop();
       return;
     }
