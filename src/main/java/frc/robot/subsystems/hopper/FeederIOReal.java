@@ -35,6 +35,7 @@ public class FeederIOReal implements FeederIO {
     var config = new SparkFlexConfig();
     config.idleMode(IdleMode.kBrake);
     config.inverted(false);
+    config.smartCurrentLimit(50);
 
     feederFront.configure(
         config, com.revrobotics.ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);

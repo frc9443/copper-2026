@@ -36,26 +36,29 @@ public class OperatorControls {
   public void configureBindings(Shooter shooter, Hopper hopper) {
     // Default command on the shooter to continuously read joystick axes and throttle
     shooter.setDefaultCommand(
-        new RunCommand(
-            () -> {
-              // Slider/throttle on joystick typically ranges -1..1; map to 0..1
-              double throttle = controller.getThrottle();
-              double flySpeed = (throttle + 1.0) / 2.0;
-              // Apply small deadzones for joystick axes
-              double turretX = controller.getX();
-              double turretY = controller.getY();
-              turretX = Math.abs(turretX) < 0.05 ? 0.0 : turretX;
-              turretY = Math.abs(turretY) < 0.05 ? 0.0 : turretY;
+        shooter
+            .resetTurretLeft()
+            .andThen(
+                new RunCommand(
+                    () -> {
+                      // Slider/throttle on joystick typically ranges -1..1; map to 0..1
+                      double throttle = controller.getThrottle();
+                      double flySpeed = (throttle + 1.0) / 2.0;
+                      // Apply small deadzones for joystick axes
+                      double turretX = controller.getX();
+                      double turretY = controller.getY();
+                      turretX = Math.abs(turretX) < 0.05 ? 0.0 : turretX;
+                      turretY = Math.abs(turretY) < 0.05 ? 0.0 : turretY;
 
-              // Set flywheels (both outer and inner to same open-loop speed)
-              shooter.setFlywheelOpenLoop(flySpeed, flySpeed);
+                      // Set flywheels (both outer and inner to same open-loop speed)
+                      shooter.setFlywheelOpenLoop(flySpeed, flySpeed);
 
-              // X axis rotates turret, Y axis controls tilt/rock
-              shooter.setTurretOpenLoop(turretX / 3.0);
-              // Invert Y if necessary (positive should raise by convention)
-              shooter.setTiltOpenLoop(-turretY / 3.0);
-            },
-            shooter));
+                      // X axis rotates turret, Y axis controls tilt/rock
+                      shooter.setTurretOpenLoop(turretX / 3.0);
+                      // Invert Y if necessary (positive should raise by convention)
+                      shooter.setTiltOpenLoop(-turretY / 3.0);
+                    },
+                    shooter)));
 
     // Button 1: while held, run feeder/drum toward shooter. Stop on release.
     JoystickButton shootButton = new JoystickButton(controller, 1);
@@ -65,27 +68,29 @@ public class OperatorControls {
                 () -> {
                   // Only run feeders while held; drum state is controlled by toggle (button 5)
                   hopper.feederForward();
+                  hopper.drumOn();
                 },
                 hopper))
         .onFalse(
             Commands.runOnce(
                 () -> {
                   hopper.feederStop();
+                  hopper.drumOff();
                 },
                 hopper));
 
     // Button 5: toggle drum on/off each press
-    JoystickButton drumToggle = new JoystickButton(controller, 5);
-    drumToggle.onTrue(
-        Commands.runOnce(
-            () -> {
-              drumEnabled = !drumEnabled;
-              if (drumEnabled) {
-                hopper.drumOn();
-              } else {
-                hopper.drumOff();
-              }
-            },
-            hopper));
+    // JoystickButton drumToggle = new JoystickButton(controller, 5);
+    // drumToggle.onTrue(
+    //     Commands.runOnce(
+    //         () -> {
+    //           drumEnabled = !drumEnabled;
+    //           if (drumEnabled) {
+    //             hopper.drumOn();
+    //           } else {
+    //             hopper.drumOff();
+    //           }
+    //         },
+    //         hopper));
   }
 }

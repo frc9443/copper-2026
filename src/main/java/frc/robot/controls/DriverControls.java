@@ -13,9 +13,11 @@ import frc.robot.subsystems.vision.Vision;
 /** Encapsulates driver controller and its button bindings. */
 public class DriverControls {
   private final CommandXboxController controller;
+  private boolean fieldRelative;
 
   public DriverControls() {
     controller = new CommandXboxController(0);
+    fieldRelative = true;
   }
 
   public CommandXboxController getController() {
@@ -33,8 +35,23 @@ public class DriverControls {
             drive,
             () -> -controller.getLeftY(),
             () -> -controller.getLeftX(),
-            () -> -controller.getRightX()));
+            () -> -controller.getRightX(),
+            () -> fieldRelative));
 
+    controller
+        .povUp()
+        .onTrue(
+            Commands.runOnce(
+                () -> {
+                  fieldRelative = true;
+                }));
+    controller
+        .povDown()
+        .onTrue(
+            Commands.runOnce(
+                () -> {
+                  fieldRelative = false;
+                }));
     // Lock to 0° when A button is held
     controller
         .a()

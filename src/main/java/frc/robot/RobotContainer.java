@@ -26,28 +26,21 @@ import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.hopper.DrumIO;
-import frc.robot.subsystems.hopper.DrumIOReal;
 import frc.robot.subsystems.hopper.DrumIOSim;
 import frc.robot.subsystems.hopper.FeederIO;
-import frc.robot.subsystems.hopper.FeederIOReal;
 import frc.robot.subsystems.hopper.FeederIOSim;
 import frc.robot.subsystems.hopper.Hopper;
 import frc.robot.subsystems.intake.BeltsIO;
-import frc.robot.subsystems.intake.BeltsIOReal;
 import frc.robot.subsystems.intake.BeltsIOSim;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.SpoolIO;
-import frc.robot.subsystems.intake.SpoolIOReal;
 import frc.robot.subsystems.intake.SpoolIOSim;
 import frc.robot.subsystems.shooter.FlywheelIO;
-import frc.robot.subsystems.shooter.FlywheelIOReal;
 import frc.robot.subsystems.shooter.FlywheelIOSim;
 import frc.robot.subsystems.shooter.Shooter;
 import frc.robot.subsystems.shooter.TiltIO;
-import frc.robot.subsystems.shooter.TiltIOReal;
 import frc.robot.subsystems.shooter.TiltIOSim;
 import frc.robot.subsystems.shooter.TurretIO;
-import frc.robot.subsystems.shooter.TurretIOReal;
 import frc.robot.subsystems.shooter.TurretIOSim;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
@@ -116,21 +109,33 @@ public class RobotContainer {
         // Intake: Kraken belts on CAN 20/21, Vortex spool on CAN 26 (DIO port TBD)
         intake =
             new Intake(
-                new SpoolIOReal(
-                    kSpoolCanId, kSpoolRetractLimitSwitchDioPort, kSpoolExtendedLimitSwitchDioPort),
-                new BeltsIOReal(kOuterBeltCanId, kInnerBeltCanId, kIntakeCanbus));
+                // new SpoolIOReal(
+                //     kSpoolCanId, kSpoolRetractLimitSwitchDioPort,
+                // kSpoolExtendedLimitSwitchDioPort),
+                // new BeltsIOReal(kOuterBeltCanId, kInnerBeltCanId, kIntakeCanbus));
+
+                // Disabled intake while broken
+                // TODO: revert when fixed!
+                new SpoolIO() {}, new BeltsIO() {});
         // Hopper: drum (Kraken X44), feeders (REV NEO front/back)
         hopper =
             new Hopper(
-                new DrumIOReal(kDrumCanId, kHopperCanbus),
-                new FeederIOReal(kFeedFrontCanId, kFeedBackCanId));
+                // new DrumIOReal(kDrumCanId, kHopperCanbus),
+                // new FeederIOReal(kFeedFrontCanId, kFeedBackCanId));
+
+                // Disabled hopper while we're waiting for repair.
+                // TODO: revert when fixed!
+                new DrumIO() {}, new FeederIO() {});
+
         // Shooter: tilt (TalonFXS x2), flywheels (TalonFX x2), turret (Kraken X44 TalonFX)
-        shooter =
-            new Shooter(
-                new TiltIOReal(
-                    kTiltLeftCanId, kTiltRightCanId, kTiltUpperLimitDio, kTiltLowerLimitDio),
-                new FlywheelIOReal(kFlyOuterCanId, kFlyInnerCanId),
-                new TurretIOReal(kTurretCanId, kTurretLeftLimitDio, kTurretRightLimitDio));
+        // shooter =
+        //     new Shooter(
+        //         new TiltIOReal(
+        //             kTiltLeftCanId, kTiltRightCanId, kTiltUpperLimitDio, kTiltLowerLimitDio),
+        //         new FlywheelIOReal(kFlyOuterCanId, kFlyInnerCanId),
+        //         new TurretIOReal(kTurretCanId, kTurretLeftLimitDio, kTurretRightLimitDio));
+        // TODO: using SIM shooter to avoid further damage.  revert when turret fully fixed
+        shooter = new Shooter(new TiltIOSim(), new FlywheelIOSim(), new TurretIOSim());
         // vision =
         // new Vision(
         // demoDrive::addVisionMeasurement,
