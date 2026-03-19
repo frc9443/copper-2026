@@ -25,7 +25,7 @@ import edu.wpi.first.units.measure.Voltage;
 import frc.robot.util.LoggedTunableNumber;
 
 /** Real hardware implementation of {@link DrumIO}. */
-public class DrumIOReal implements DrumIO {
+public class DrumIOTalonFX implements DrumIO {
   // Tunable gear ratio for drum
   private static final LoggedTunableNumber kDrumGearRatio =
       new LoggedTunableNumber("Hopper/DrumGearRatio", 48.0 / 20.0);
@@ -45,7 +45,7 @@ public class DrumIOReal implements DrumIO {
    * @param drumCanId CAN ID for the drum (Kraken X44/TalonFX)
    * @param canbus CAN bus for the device
    */
-  public DrumIOReal(int drumCanId, CANBus canbus) {
+  public DrumIOTalonFX(int drumCanId, CANBus canbus) {
     drumMotor = new TalonFX(drumCanId, canbus);
 
     var talonCfg =
