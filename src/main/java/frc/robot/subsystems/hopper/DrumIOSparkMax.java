@@ -9,7 +9,9 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.filter.Debouncer;
+import frc.robot.util.LoggedTunableNumber;
 
 /** Real hardware implementation of {@link DrumIO} using a REV SparkFlex (NEO Vortex) device. */
 public class DrumIOSparkMax implements DrumIO {
@@ -17,6 +19,18 @@ public class DrumIOSparkMax implements DrumIO {
   private final RelativeEncoder encoder;
 
   private final Debouncer connectedDebounce = new Debouncer(0.5, Debouncer.DebounceType.kFalling);
+
+  // Closed-loop velocity tuning
+  private static final LoggedTunableNumber kDrumMaxRps =
+      new LoggedTunableNumber("Hopper/DrumMaxRps", 6.0);
+  private static final LoggedTunableNumber kDrumP = new LoggedTunableNumber("Hopper/DrumVelP", 1.0);
+  private static final LoggedTunableNumber kDrumI = new LoggedTunableNumber("Hopper/DrumVelI", 0.0);
+  private static final LoggedTunableNumber kDrumD = new LoggedTunableNumber("Hopper/DrumVelD", 0.0);
+
+  private final PIDController velController =
+      new PIDController(kDrumP.get(), kDrumI.get(), kDrumD.get());
+  // Target velocity in rotations per second
+  private volatile double targetRps = 0.0;
 
   /**
    * Create a DrumIOReal.
@@ -41,15 +55,35 @@ public class DrumIOSparkMax implements DrumIO {
     // encoder.getVelocity() returns RPM
     inputs.drumVelocity = RotationsPerSecond.of(encoder.getVelocity() / 60.0);
     inputs.drumCurrentAmps = Amps.of(drumMotor.getOutputCurrent());
+
+    // Update PID gains from tunables
+    velController.setP(kDrumP.get());
+    velController.setI(kDrumI.get());
+    velController.setD(kDrumD.get());
+
+    // Compute closed-loop control to reach targetRps
+    double currentRps = encoder.getVelocity() / 60.0;
+    if (Math.abs(targetRps) < 1e-6) {
+      // target zero -> stop motor
+      drumMotor.stopMotor();
+    } else {
+      double volts = velController.calculate(currentRps, targetRps);
+      // Clamp to bus voltage
+      double maxVolts = drumMotor.getBusVoltage();
+      if (volts > maxVolts) volts = maxVolts;
+      if (volts < -maxVolts) volts = -maxVolts;
+      drumMotor.setVoltage(volts);
+    }
   }
 
   @Override
   public void setDrumOpenLoop(double output) {
-    // output is -1..1; set voltage proportionally
-    if (Math.abs(output) > 0.01) {
-      drumMotor.setVoltage(output * drumMotor.getBusVoltage());
+    // Interpret output as a normalized fraction (-1..1) of the max RPS and run closed-loop
+    if (Math.abs(output) >= 0.05) {
+      double maxRps = kDrumMaxRps.get();
+      targetRps = output * maxRps;
     } else {
-      drumMotor.stopMotor();
+      targetRps = 0.0;
     }
   }
 
