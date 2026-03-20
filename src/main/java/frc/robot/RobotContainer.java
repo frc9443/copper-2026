@@ -27,6 +27,7 @@ import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.hopper.DrumIO;
 import frc.robot.subsystems.hopper.DrumIOSim;
+import frc.robot.subsystems.hopper.DrumIOSparkMax;
 import frc.robot.subsystems.hopper.FeederIO;
 import frc.robot.subsystems.hopper.FeederIOSim;
 import frc.robot.subsystems.hopper.Hopper;
@@ -125,7 +126,7 @@ public class RobotContainer {
 
                 // Disabled hopper while we're waiting for repair.
                 // TODO: revert when fixed!
-                new DrumIO() {}, new FeederIO() {});
+                new DrumIOSparkMax(), new FeederIO() {});
 
         // Shooter: tilt (TalonFXS x2), flywheels (TalonFX x2), turret (Kraken X44 TalonFX)
         // shooter =

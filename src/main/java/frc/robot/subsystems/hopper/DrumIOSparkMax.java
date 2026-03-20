@@ -18,6 +18,9 @@ public class DrumIOSparkMax implements DrumIO {
   private final SparkMax drumMotor;
   private final RelativeEncoder encoder;
 
+  // Default CAN ID for the drum SparkMax (NEO Vortex)
+  private static final int kDefaultCanId = 22;
+
   private final Debouncer connectedDebounce = new Debouncer(0.5, Debouncer.DebounceType.kFalling);
 
   // Closed-loop velocity tuning
@@ -46,6 +49,11 @@ public class DrumIOSparkMax implements DrumIO {
     config.inverted(false);
     drumMotor.configure(
         config, com.revrobotics.ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+  }
+
+  /** Convenience constructor that uses the default CAN ID (22). */
+  public DrumIOSparkMax() {
+    this(kDefaultCanId);
   }
 
   @Override
