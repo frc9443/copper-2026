@@ -87,9 +87,10 @@ public class DrumIOSparkMax implements DrumIO {
   @Override
   public void setDrumOpenLoop(double output) {
     // Interpret output as a normalized fraction (-1..1) of the max RPS and run closed-loop
-    if (Math.abs(output) >= 0.05) {
+    if (Math.abs(output) > 0.001) {
       double maxRps = kDrumMaxRps.get();
-      targetRps = output * maxRps;
+      // Invert sign so positive input spins the Vortex in the opposite direction
+      targetRps = -output * maxRps;
     } else {
       targetRps = 0.0;
     }
