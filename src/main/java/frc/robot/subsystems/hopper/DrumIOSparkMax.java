@@ -46,7 +46,7 @@ public class DrumIOSparkMax implements DrumIO {
 
     var config = new SparkFlexConfig();
     config.idleMode(IdleMode.kCoast);
-    config.inverted(false);
+    config.inverted(true);
     drumMotor.configure(
         config, com.revrobotics.ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
   }
@@ -89,7 +89,7 @@ public class DrumIOSparkMax implements DrumIO {
     // Interpret output as a normalized fraction (-1..1) of the max RPS and run closed-loop
     if (Math.abs(output) >= 0.05) {
       double maxRps = kDrumMaxRps.get();
-      targetRps = -output * maxRps;
+      targetRps = output * maxRps;
     } else {
       targetRps = 0.0;
     }

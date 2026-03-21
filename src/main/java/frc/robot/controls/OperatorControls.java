@@ -60,6 +60,7 @@ public class OperatorControls {
                     },
                     shooter)));
 
+    hopper.setDefaultCommand(Commands.runOnce(() -> hopper.stop(), hopper));
     // Button 1: while held, run feeder/drum toward shooter. Stop on release.
     JoystickButton shootButton = new JoystickButton(controller, 1);
     shootButton
