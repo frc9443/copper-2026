@@ -26,9 +26,9 @@ public class DrumIOSparkMax implements DrumIO {
   // Closed-loop velocity tuning
   private static final LoggedTunableNumber kDrumMaxRps =
       new LoggedTunableNumber("Hopper/DrumMaxRps", 6.0);
-  private static final LoggedTunableNumber kDrumP = new LoggedTunableNumber("Hopper/DrumVelP", 1.0);
-  private static final LoggedTunableNumber kDrumI = new LoggedTunableNumber("Hopper/DrumVelI", 0.0);
-  private static final LoggedTunableNumber kDrumD = new LoggedTunableNumber("Hopper/DrumVelD", 0.0);
+  private static final LoggedTunableNumber kDrumP = new LoggedTunableNumber("Hopper/DrumVelP", 3.0);
+  private static final LoggedTunableNumber kDrumI = new LoggedTunableNumber("Hopper/DrumVelI", 0.3);
+  private static final LoggedTunableNumber kDrumD = new LoggedTunableNumber("Hopper/DrumVelD", 0.1);
 
   private final PIDController velController =
       new PIDController(kDrumP.get(), kDrumI.get(), kDrumD.get());
@@ -87,9 +87,8 @@ public class DrumIOSparkMax implements DrumIO {
   @Override
   public void setDrumOpenLoop(double output) {
     // Interpret output as a normalized fraction (-1..1) of the max RPS and run closed-loop
-    if (Math.abs(output) > 0.001) {
+    if (Math.abs(output) >= 0.05) {
       double maxRps = kDrumMaxRps.get();
-      // Invert sign so positive input spins the Vortex in the opposite direction
       targetRps = -output * maxRps;
     } else {
       targetRps = 0.0;
