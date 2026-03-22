@@ -4,6 +4,8 @@ import static frc.robot.util.PhoenixUtil.tryUntilOk;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.signals.ForwardLimitValue;
+import com.ctre.phoenix6.signals.ReverseLimitValue;
 import com.ctre.phoenix6.configs.TalonFXSConfiguration;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.ParentDevice;
@@ -30,6 +32,10 @@ public class TiltIOReal implements TiltIO {
   private final StatusSignal<Voltage> rightAppliedVolts;
   private final StatusSignal<Current> rightCurrent;
 
+  // Hardware limit switch signals (from left TalonFXS Gadgeteer port)
+  private final StatusSignal<ForwardLimitValue> leftFwdLimit;
+  private final StatusSignal<ReverseLimitValue> leftRevLimit;
+
   private final Debouncer connectedDebounce = new Debouncer(0.5, Debouncer.DebounceType.kFalling);
 
   /**
@@ -51,15 +57,9 @@ public class TiltIOReal implements TiltIO {
     config.CurrentLimits.SupplyCurrentLimit = 40.0;
     config.CurrentLimits.SupplyCurrentLimitEnable = true;
 
-    // This is how we can configure soft limits based on position, if we assume we always start
-    // level:
-    // TODO: need to measure how many rotations from level to our 22-degree target limit.
-    //   config.SoftwareLimitSwitch.ForwardSoftLimitThreshold = Radians.of(10.5).in(Rotations);
-    //   config.SoftwareLimitSwitch.ReverseSoftLimitThreshold = -Radians.of(10.5).in(Rotations)
-    // However, it would be better to wire limit switches into the FXS "gadgeteer" port
-    // (same as on Sparks...)
-    // which would allow us to use the direct hardware limits
-    // and not have to ensure turret always starts level.
+    // Enable hardware limit switches on left TalonFXS (Gadgeteer port)
+    config.HardwareLimitSwitch.ForwardLimitEnable = true;
+    config.HardwareLimitSwitch.ReverseLimitEnable = true;
 
     config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
     tryUntilOk(5, () -> leftMotor.getConfigurator().apply(config, 0.25));
@@ -73,6 +73,10 @@ public class TiltIOReal implements TiltIO {
     rightAppliedVolts = rightMotor.getMotorVoltage();
     rightCurrent = rightMotor.getStatorCurrent();
 
+    // Get hardware limit switch signals from left TalonFXS
+    leftFwdLimit = leftMotor.getForwardLimit();
+    leftRevLimit = leftMotor.getReverseLimit();
+
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0,
         leftPosition,
@@ -80,13 +84,15 @@ public class TiltIOReal implements TiltIO {
         leftCurrent,
         rightPosition,
         rightAppliedVolts,
-        rightCurrent);
+        rightCurrent,
+        leftFwdLimit,
+        leftRevLimit);
     ParentDevice.optimizeBusUtilizationForAll(leftMotor, rightMotor);
   }
 
   @Override
   public void updateInputs(TiltIO.TiltIOInputs inputs) {
-    var leftStatus = BaseStatusSignal.refreshAll(leftPosition, leftAppliedVolts, leftCurrent);
+    var leftStatus = BaseStatusSignal.refreshAll(leftPosition, leftAppliedVolts, leftCurrent, leftFwdLimit, leftRevLimit);
     var rightStatus = BaseStatusSignal.refreshAll(rightPosition, rightAppliedVolts, rightCurrent);
     inputs.connected = connectedDebounce.calculate(leftStatus.isOK() && rightStatus.isOK());
     inputs.leftPosition = leftPosition.getValue();
@@ -96,28 +102,34 @@ public class TiltIOReal implements TiltIO {
     inputs.rightAppliedVolts = rightAppliedVolts.getValue();
     inputs.rightCurrentAmps = rightCurrent.getValue();
 
-    // Limit switches (true when pressed)
-    inputs.upperLimit =
-        false; // TODO: wire to one of the FXS gadgeteer ports and use hardware limit switch support
-    inputs.lowerLimit =
-        false; // TODO: wire to one of the FXS gadgeteer ports and use hardware limit switch support
+    // Read hardware limit switches from left TalonFXS (true when pressed)
+    inputs.upperLimit = leftFwdLimit.getValue() == ForwardLimitValue.Open;
+    inputs.lowerLimit = leftRevLimit.getValue() == ReverseLimitValue.Open;
 
-    // Safety: stop motors if either limit triggers
-    if (inputs.upperLimit || inputs.lowerLimit) {
-      leftMotor.setControl(voltageRequest.withOutput(0.0));
-      rightMotor.setControl(voltageRequest.withOutput(0.0));
+    // Safety: block motion in the direction of the active limit
+    // (positive = up/forward, negative = down/reverse)
+    // If a limit is hit and the applied voltage is trying to drive further into the limit, stop motors
+    if ((inputs.upperLimit && inputs.leftAppliedVolts.gt(edu.wpi.first.units.Units.Volts.of(0))) ||
+        (inputs.lowerLimit && inputs.leftAppliedVolts.lt(edu.wpi.first.units.Units.Volts.of(0)))) {
+      stop();
     }
   }
 
   @Override
   public void setOpenLoop(double speed) {
-    leftMotor.setControl(voltageRequest.withOutput(speed * 12.0));
-    rightMotor.setControl(voltageRequest.withOutput(speed * 12.0));
+    // Block motion in direction of active limit
+    if ((speed > 0 && leftFwdLimit.getValue() == ForwardLimitValue.Open) ||
+        (speed < 0 && leftRevLimit.getValue() == ReverseLimitValue.Open)) {
+      stop();
+    } else {
+      leftMotor.setControl(voltageRequest.withOutput(speed * 12.0));
+      rightMotor.setControl(voltageRequest.withOutput(speed * 12.0));
+    }
   }
 
   @Override
   public void stop() {
-    leftMotor.setControl(voltageRequest.withOutput(0.0));
-    rightMotor.setControl(voltageRequest.withOutput(0.0));
+      leftMotor.stopMotor();
+      rightMotor.stopMotor();
   }
 }
