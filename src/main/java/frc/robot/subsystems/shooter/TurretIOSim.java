@@ -36,11 +36,11 @@ public class TurretIOSim implements TurretIO {
     inputs.currentAmps = Amps.of(Math.abs(turretSim.getCurrentDrawAmps()));
 
     double rotations = turretSim.getAngularPositionRad() / (2.0 * Math.PI);
-    inputs.leftLimit = rotations <= -MAX_ROTATIONS;
-    inputs.rightLimit = rotations >= MAX_ROTATIONS;
+    inputs.ccwLimit = rotations <= -MAX_ROTATIONS;
+    inputs.cwLimit = rotations >= MAX_ROTATIONS;
 
     // Safety: stop if a limit switch is reached
-    if (inputs.leftLimit || inputs.rightLimit) {
+    if (inputs.ccwLimit || inputs.cwLimit) {
       turretSim.setInputVoltage(0.0);
       output = 0.0;
     }

@@ -15,8 +15,8 @@ public interface TurretIO {
     public Angle position = Rotations.of(0);
     public Voltage appliedVolts = Volts.of(0);
     public Current currentAmps = Amps.of(0);
-    public boolean leftLimit = false;
-    public boolean rightLimit = false;
+    public boolean cwLimit = false;
+    public boolean ccwLimit = false;
   }
 
   public default void updateInputs(TurretIOInputs inputs) {}

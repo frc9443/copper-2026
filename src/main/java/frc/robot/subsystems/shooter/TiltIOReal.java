@@ -4,16 +4,17 @@ import static frc.robot.util.PhoenixUtil.tryUntilOk;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.signals.ForwardLimitValue;
-import com.ctre.phoenix6.signals.ReverseLimitValue;
+import com.ctre.phoenix6.configs.HardwareLimitSwitchConfigs;
 import com.ctre.phoenix6.configs.TalonFXSConfiguration;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFXS;
 import com.ctre.phoenix6.signals.AdvancedHallSupportValue;
+import com.ctre.phoenix6.signals.ForwardLimitValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorArrangementValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.ctre.phoenix6.signals.ReverseLimitValue;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Current;
@@ -23,7 +24,7 @@ import edu.wpi.first.units.measure.Voltage;
 public class TiltIOReal implements TiltIO {
   private final TalonFXS leftMotor;
   private final TalonFXS rightMotor;
-  private final VoltageOut voltageRequest = new VoltageOut(0);
+  private final VoltageOut voltageRequest;
 
   private final StatusSignal<Angle> leftPosition;
   private final StatusSignal<Voltage> leftAppliedVolts;
@@ -43,10 +44,8 @@ public class TiltIOReal implements TiltIO {
    *
    * @param leftCanId CAN ID for left tilt motor
    * @param rightCanId CAN ID for right tilt motor
-   * @param upperLimitDio RoboRIO DIO port for upper limit switch
-   * @param lowerLimitDio RoboRIO DIO port for lower limit switch
    */
-  public TiltIOReal(int leftCanId, int rightCanId, int upperLimitDio, int lowerLimitDio) {
+  public TiltIOReal(int leftCanId, int rightCanId) {
     leftMotor = new TalonFXS(leftCanId);
     rightMotor = new TalonFXS(rightCanId);
 
@@ -63,8 +62,21 @@ public class TiltIOReal implements TiltIO {
 
     config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
     tryUntilOk(5, () -> leftMotor.getConfigurator().apply(config, 0.25));
+
+    config.withHardwareLimitSwitch(
+        new HardwareLimitSwitchConfigs()
+            .withForwardLimitEnable(true)
+            .withForwardLimitRemoteTalonFX(leftMotor)
+            .withReverseLimitEnable(true)
+            .withReverseLimitRemoteTalonFX(leftMotor));
     config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
     tryUntilOk(5, () -> rightMotor.getConfigurator().apply(config, 0.25));
+
+    voltageRequest =
+        new VoltageOut(0)
+            .withEnableFOC(true)
+            .withLimitForwardMotion(true)
+            .withLimitReverseMotion(true);
 
     leftPosition = leftMotor.getPosition();
     leftAppliedVolts = leftMotor.getMotorVoltage();
@@ -92,7 +104,9 @@ public class TiltIOReal implements TiltIO {
 
   @Override
   public void updateInputs(TiltIO.TiltIOInputs inputs) {
-    var leftStatus = BaseStatusSignal.refreshAll(leftPosition, leftAppliedVolts, leftCurrent, leftFwdLimit, leftRevLimit);
+    var leftStatus =
+        BaseStatusSignal.refreshAll(
+            leftPosition, leftAppliedVolts, leftCurrent, leftFwdLimit, leftRevLimit);
     var rightStatus = BaseStatusSignal.refreshAll(rightPosition, rightAppliedVolts, rightCurrent);
     inputs.connected = connectedDebounce.calculate(leftStatus.isOK() && rightStatus.isOK());
     inputs.leftPosition = leftPosition.getValue();
@@ -105,31 +119,17 @@ public class TiltIOReal implements TiltIO {
     // Read hardware limit switches from left TalonFXS (true when pressed)
     inputs.upperLimit = leftFwdLimit.getValue() == ForwardLimitValue.Open;
     inputs.lowerLimit = leftRevLimit.getValue() == ReverseLimitValue.Open;
-
-    // Safety: block motion in the direction of the active limit
-    // (positive = up/forward, negative = down/reverse)
-    // If a limit is hit and the applied voltage is trying to drive further into the limit, stop motors
-    if ((inputs.upperLimit && inputs.leftAppliedVolts.gt(edu.wpi.first.units.Units.Volts.of(0))) ||
-        (inputs.lowerLimit && inputs.leftAppliedVolts.lt(edu.wpi.first.units.Units.Volts.of(0)))) {
-      stop();
-    }
   }
 
   @Override
   public void setOpenLoop(double speed) {
-    // Block motion in direction of active limit
-    if ((speed > 0 && leftFwdLimit.getValue() == ForwardLimitValue.Open) ||
-        (speed < 0 && leftRevLimit.getValue() == ReverseLimitValue.Open)) {
-      stop();
-    } else {
-      leftMotor.setControl(voltageRequest.withOutput(speed * 12.0));
-      rightMotor.setControl(voltageRequest.withOutput(speed * 12.0));
-    }
+    leftMotor.setControl(voltageRequest.withOutput(speed * 12.0));
+    rightMotor.setControl(voltageRequest.withOutput(speed * 12.0));
   }
 
   @Override
   public void stop() {
-      leftMotor.stopMotor();
-      rightMotor.stopMotor();
+    leftMotor.stopMotor();
+    rightMotor.stopMotor();
   }
 }
