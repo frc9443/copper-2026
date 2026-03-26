@@ -1,13 +1,17 @@
 package frc.robot.subsystems.shooter;
 
 import static edu.wpi.first.units.Units.Amps;
+import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.util.PhoenixUtil.tryUntilOk;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
+import com.ctre.phoenix6.configs.MotionMagicConfigs;
+import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -21,6 +25,9 @@ import edu.wpi.first.wpilibj.DigitalInput;
 public class TurretIOReal implements TurretIO {
   private final TalonFX turretMotor;
   private final VoltageOut voltageRequest = new VoltageOut(0);
+
+  // MotionMagicVoltage control for position
+  private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
 
   private final StatusSignal<Angle> position;
   private final StatusSignal<Voltage> appliedVolts;
@@ -39,6 +46,7 @@ public class TurretIOReal implements TurretIO {
    * @param ccwLimitDio RoboRIO DIO port for counter-clockwise limit switch (e.g., 5)
    */
   public TurretIOReal(int canId, int cwLimitDio, int ccwLimitDio) {
+
     turretMotor = new TalonFX(canId);
 
     TalonFXConfiguration config =
@@ -46,7 +54,12 @@ public class TurretIOReal implements TurretIO {
             .withCurrentLimits(
                 new CurrentLimitsConfigs()
                     .withSupplyCurrentLimit(Amps.of(35.0))
-                    .withSupplyCurrentLimitEnable(true));
+                    .withSupplyCurrentLimitEnable(true))
+            .withMotionMagic(
+                new MotionMagicConfigs()
+                    .withMotionMagicAcceleration(RotationsPerSecondPerSecond.of(2.5))
+                    .withMotionMagicJerk(5.0))
+            .withSlot0(new Slot0Configs().withKP(6.0).withKI(0.0).withKD(0.0).withKV(0.0));
 
     tryUntilOk(5, () -> turretMotor.getConfigurator().apply(config, 0.25));
 
@@ -82,6 +95,11 @@ public class TurretIOReal implements TurretIO {
   @Override
   public void setOpenLoop(double speed) {
     turretMotor.setControl(voltageRequest.withOutput(speed * 12.0));
+  }
+
+  @Override
+  public void setPosition(Angle position) {
+    turretMotor.setControl(motionMagic.withPosition(position));
   }
 
   @Override

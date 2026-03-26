@@ -1,21 +1,24 @@
 package frc.robot.subsystems.shooter;
 
 import static edu.wpi.first.units.Units.Rotations;
+
+import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.math.controller.PIDController;
-
 /** Shooter subsystem combining tilt and flywheel. */
 public class Shooter extends SubsystemBase {
   private final TiltIO tiltIO;
   private final FlywheelIO flywheelIO;
   private final TurretIO turretIO;
+
+  // Virtual continuous turret wrapper
+  private final VirtualContinuousTurret virtualTurret;
 
   private final TiltIOInputsAutoLogged tiltInputs = new TiltIOInputsAutoLogged();
   private final FlywheelIOInputsAutoLogged flyInputs = new FlywheelIOInputsAutoLogged();
@@ -40,7 +43,7 @@ public class Shooter extends SubsystemBase {
 
   // PID controllers for closed-loop control
   private final PIDController turretPID = new PIDController(2.0, 0.0, 0.1); // Tune as needed
-  private final PIDController tiltPID = new PIDController(2.0, 0.0, 0.1);   // Tune as needed
+  private final PIDController tiltPID = new PIDController(2.0, 0.0, 0.1); // Tune as needed
   private final PIDController flywheelPID = new PIDController(0.5, 0.0, 0.0); // Tune as needed
 
   // Target setpoints
@@ -52,6 +55,25 @@ public class Shooter extends SubsystemBase {
     this.tiltIO = tiltIO;
     this.flywheelIO = flywheelIO;
     this.turretIO = turretIO;
+    this.virtualTurret = new VirtualContinuousTurret(turretIO, tiltIO);
+  }
+
+  /**
+   * Set the continuous turret angle (continuous, in degrees, 0 = forward, increases CCW).
+   *
+   * @param angle position to rotate to(continuous, any value)
+   */
+  public void setAngle(Angle angle) {
+    virtualTurret.setAngle(angle);
+  }
+
+  /**
+   * Set the tilt (0 = vertical, 22 = 22 deg down from vertical).
+   *
+   * @param tiltDeg Tilt in degrees (0 to 22)
+   */
+  public void setTilt(Angle tilt) {
+    virtualTurret.setTilt(tilt);
   }
 
   @Override
@@ -93,20 +115,20 @@ public class Shooter extends SubsystemBase {
 
     // PID control for turret
     if (turretTargetNorm != null && turretCCWReference != null && turretCWReference != null) {
-  double min = turretCCWReference.in(Rotations);
-  double max = turretCWReference.in(Rotations);
-  double setpoint = min + (max - min) * (turretTargetNorm + 1) / 2.0;
-  double current = turretInputs.position.in(Rotations);
+      double min = turretCCWReference.in(Rotations);
+      double max = turretCWReference.in(Rotations);
+      double setpoint = min + (max - min) * (turretTargetNorm + 1) / 2.0;
+      double current = turretInputs.position.in(Rotations);
       double output = turretPID.calculate(current, setpoint);
       setTurretOpenLoop(output);
     }
 
     // PID control for tilt
     if (tiltTargetNorm != null && tiltLowerReference != null && tiltUpperReference != null) {
-  double min = tiltLowerReference.in(Rotations);
-  double max = tiltUpperReference.in(Rotations);
-  double setpoint = min + (max - min) * (tiltTargetNorm + 1) / 2.0;
-  double current = tiltInputs.leftPosition.in(Rotations);
+      double min = tiltLowerReference.in(Rotations);
+      double max = tiltUpperReference.in(Rotations);
+      double setpoint = min + (max - min) * (tiltTargetNorm + 1) / 2.0;
+      double current = tiltInputs.leftPosition.in(Rotations);
       double output = tiltPID.calculate(current, setpoint);
       setTiltOpenLoop(output);
     }
@@ -175,28 +197,28 @@ public class Shooter extends SubsystemBase {
     flywheelTarget = null; // Cancel PID if open-loop
   }
 
-
   /**
    * Set turret position using normalized [-1, 1] value, where 0 is midpoint between limits.
+   *
    * @param position Angle (normalized: -1 = CCW limit, 0 = center, 1 = CW limit)
    */
   public void setTurretPosition(Angle position) {
     // Normalize input: -1 = CCW, 0 = center, 1 = CW
-  turretTargetNorm = Math.max(-1.0, Math.min(1.0, position.in(Rotations)));
+    turretTargetNorm = Math.max(-1.0, Math.min(1.0, position.in(Rotations)));
   }
-
 
   /**
    * Set tilt position using normalized [-1, 1] value, where 0 is midpoint between limits.
+   *
    * @param position Angle (normalized: -1 = lower limit, 0 = center, 1 = upper limit)
    */
   public void setTiltPosition(Angle position) {
-  tiltTargetNorm = Math.max(-1.0, Math.min(1.0, position.in(Rotations)));
+    tiltTargetNorm = Math.max(-1.0, Math.min(1.0, position.in(Rotations)));
   }
-
 
   /**
    * Set flywheel velocity using AngularVelocity.
+   *
    * @param velocity AngularVelocity (target velocity)
    */
   public void setFlywheelVelocity(AngularVelocity velocity) {

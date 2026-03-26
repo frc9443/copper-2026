@@ -1,11 +1,19 @@
 package frc.robot.subsystems.shooter;
 
+import static edu.wpi.first.units.Units.Amps;
+import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 import static frc.robot.util.PhoenixUtil.tryUntilOk;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.CommutationConfigs;
+import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.HardwareLimitSwitchConfigs;
+import com.ctre.phoenix6.configs.MotionMagicConfigs;
+import com.ctre.phoenix6.configs.MotorOutputConfigs;
+import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXSConfiguration;
+import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFXS;
@@ -25,6 +33,10 @@ public class TiltIOReal implements TiltIO {
   private final TalonFXS leftMotor;
   private final TalonFXS rightMotor;
   private final VoltageOut voltageRequest;
+
+  // MotionMagicVoltage control for position
+  private final MotionMagicVoltage leftPosControl = new MotionMagicVoltage(0);
+  private final MotionMagicVoltage rightPosControl = new MotionMagicVoltage(0);
 
   private final StatusSignal<Angle> leftPosition;
   private final StatusSignal<Voltage> leftAppliedVolts;
@@ -46,15 +58,26 @@ public class TiltIOReal implements TiltIO {
    * @param rightCanId CAN ID for right tilt motor
    */
   public TiltIOReal(int leftCanId, int rightCanId) {
+
     leftMotor = new TalonFXS(leftCanId);
     rightMotor = new TalonFXS(rightCanId);
 
-    TalonFXSConfiguration config = new TalonFXSConfiguration();
-    config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-    config.Commutation.MotorArrangement = MotorArrangementValue.Minion_JST;
-    config.Commutation.AdvancedHallSupport = AdvancedHallSupportValue.Enabled;
-    config.CurrentLimits.SupplyCurrentLimit = 40.0;
-    config.CurrentLimits.SupplyCurrentLimitEnable = true;
+    TalonFXSConfiguration config =
+        new TalonFXSConfiguration()
+            .withMotorOutput(new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Brake))
+            .withCommutation(
+                new CommutationConfigs()
+                    .withMotorArrangement(MotorArrangementValue.Minion_JST)
+                    .withAdvancedHallSupport(AdvancedHallSupportValue.Enabled))
+            .withCurrentLimits(
+                new CurrentLimitsConfigs()
+                    .withSupplyCurrentLimit(Amps.of(40))
+                    .withSupplyCurrentLimitEnable(true))
+            .withMotionMagic(
+                new MotionMagicConfigs()
+                    .withMotionMagicAcceleration(RotationsPerSecondPerSecond.of(2.5))
+                    .withMotionMagicJerk(5.0))
+            .withSlot0(new Slot0Configs().withKP(6.0).withKI(0.0).withKD(0.0).withKV(0.0));
 
     // Enable hardware limit switches on left TalonFXS (Gadgeteer port)
     config.HardwareLimitSwitch.ForwardLimitEnable = true;
@@ -125,6 +148,12 @@ public class TiltIOReal implements TiltIO {
   public void setOpenLoop(double speed) {
     leftMotor.setControl(voltageRequest.withOutput(speed * 12.0));
     rightMotor.setControl(voltageRequest.withOutput(speed * 12.0));
+  }
+
+  @Override
+  public void setPosition(Angle position) {
+    leftMotor.setControl(leftPosControl.withPosition(position));
+    rightMotor.setControl(rightPosControl.withPosition(position));
   }
 
   @Override

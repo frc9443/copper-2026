@@ -2,6 +2,7 @@ package frc.robot.subsystems.shooter;
 
 import static edu.wpi.first.units.Units.*;
 
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
@@ -30,6 +31,11 @@ public class TurretIOSim implements TurretIO {
     turretSim.setInputVoltage(output * 12.0);
     turretSim.update(0.02);
 
+    // PID position control
+    double currentRot = turretSim.getAngularPositionRad() / (2.0 * Math.PI);
+    double pidOutput = positionPID.calculate(currentRot, targetPositionRotations);
+    output = Math.max(-1.0, Math.min(1.0, pidOutput));
+
     inputs.connected = true;
     inputs.position = Rotations.of(turretSim.getAngularPositionRad() / (2.0 * Math.PI));
     inputs.appliedVolts = Volts.of(turretSim.getInputVoltage());
@@ -49,6 +55,16 @@ public class TurretIOSim implements TurretIO {
   @Override
   public void setOpenLoop(double speed) {
     output = Math.max(-1.0, Math.min(1.0, speed));
+  }
+
+  // PID controller for position control
+  private final PIDController positionPID = new PIDController(8.0, 0.0, 0.2); // Tune as needed
+  private double targetPositionRotations = 0.0;
+
+  @Override
+  public void setPosition(edu.wpi.first.units.measure.Angle position) {
+    // Set target position in rotations
+    targetPositionRotations = position.in(Rotations);
   }
 
   @Override

@@ -24,6 +24,9 @@ public interface TurretIO {
   /** Spin turret open-loop. Positive rotates one direction. */
   public default void setOpenLoop(double speed) {}
 
+  /** Set turret position using closed-loop control. */
+  public default void setPosition(Angle position) {}
+
   /** Stop turret motor. */
   public default void stop() {}
 }

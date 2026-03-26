@@ -26,6 +26,9 @@ public interface FlywheelIO {
   /** Run flywheels open-loop. Positive spins forward. */
   public default void setOpenLoop(double outerSpeed, double innerSpeed) {}
 
+  /** Set flywheel velocities */
+  public default void setVelocity(AngularVelocity outerVelocity, AngularVelocity innerVelocity) {}
+
   /** Stop both flywheels. */
   public default void stop() {}
 }

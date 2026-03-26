@@ -2,6 +2,7 @@ package frc.robot.subsystems.shooter;
 
 import static edu.wpi.first.units.Units.*;
 
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
@@ -39,6 +40,12 @@ public class TiltIOSim implements TiltIO {
     leftSim.update(0.02);
     rightSim.update(0.02);
 
+    // PID position control (simulate both sides tracking together)
+    double currentRot = leftSim.getAngularPositionRad() / (2.0 * Math.PI);
+    double pidOutput = positionPID.calculate(currentRot, targetPositionRotations);
+    leftOutput = Math.max(-1.0, Math.min(1.0, pidOutput));
+    rightOutput = leftOutput;
+
     inputs.connected = true;
     inputs.leftPosition = Rotations.of(leftSim.getAngularPositionRad() / (2.0 * Math.PI));
     inputs.leftAppliedVolts = Volts.of(leftSim.getInputVoltage());
@@ -56,6 +63,16 @@ public class TiltIOSim implements TiltIO {
   public void setOpenLoop(double speed) {
     leftOutput = Math.max(-1.0, Math.min(1.0, speed));
     rightOutput = Math.max(-1.0, Math.min(1.0, speed));
+  }
+
+  // PID controller for position control
+  private final PIDController positionPID = new PIDController(8.0, 0.0, 0.2); // Tune as needed
+  private double targetPositionRotations = 0.0;
+
+  @Override
+  public void setPosition(edu.wpi.first.units.measure.Angle position) {
+    // Set target position in rotations
+    targetPositionRotations = position.in(Rotations);
   }
 
   @Override
