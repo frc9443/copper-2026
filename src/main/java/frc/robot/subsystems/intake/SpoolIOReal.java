@@ -2,11 +2,8 @@ package frc.robot.subsystems.intake;
 
 import static edu.wpi.first.units.Units.*;
 
-import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.hardware.CANcoder;
-import com.ctre.phoenix6.hardware.ParentDevice;
 import com.revrobotics.PersistMode;
 import com.revrobotics.REVLibError;
 import com.revrobotics.RelativeEncoder;
@@ -52,7 +49,6 @@ public class SpoolIOReal implements SpoolIO {
     motor.configure(
         config, com.revrobotics.ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
-
     armPosition = armCoder.getPosition();
 
     // BaseStatusSignal.setUpdateFrequencyForAll(50.0, armPosition);
@@ -63,7 +59,7 @@ public class SpoolIOReal implements SpoolIO {
   public void updateInputs(SpoolIOInputs inputs) {
     inputs.connected = connectedDebounce.calculate(motor.getLastError() == REVLibError.kOk);
 
-    inputs.armPosition = armPosition.getValue();
+    inputs.armPosition = armCoder.getPosition(true).getValue();
     inputs.motorPosition = Rotations.of(encoder.getPosition());
     inputs.appliedVolts = Volts.of(motor.getAppliedOutput() * motor.getBusVoltage());
     inputs.currentAmps = Amps.of(motor.getOutputCurrent());
