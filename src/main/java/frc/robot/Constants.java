@@ -40,6 +40,8 @@ public final class Constants {
 
     // CAN ID for the spool motor
     public static final int kSpoolCanId = 31;
+    // CAN ID for the intake arm position encoder
+    public static final int kSpoolArmCoderCanId = 32;
 
     // CAN bus name for belt motors (TBD -- update when wiring is confirmed)
     public static final CANBus kIntakeCanbus = CANBus.roboRIO();
