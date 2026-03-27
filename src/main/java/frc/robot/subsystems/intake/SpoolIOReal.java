@@ -63,6 +63,9 @@ public class SpoolIOReal implements SpoolIO {
     inputs.motorPosition = Rotations.of(encoder.getPosition());
     inputs.appliedVolts = Volts.of(motor.getAppliedOutput() * motor.getBusVoltage());
     inputs.currentAmps = Amps.of(motor.getOutputCurrent());
+
+    inputs.fullyRetracted = inputs.armPosition.gte(Radians.of(1.26));
+    inputs.fullyExtended = inputs.armPosition.lte(Radians.of(0.1));
   }
 
   @Override
