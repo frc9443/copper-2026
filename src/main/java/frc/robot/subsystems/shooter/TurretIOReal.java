@@ -1,12 +1,17 @@
 package frc.robot.subsystems.shooter;
 
 import static edu.wpi.first.units.Units.Amps;
+import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
+import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.util.PhoenixUtil.tryUntilOk;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
+import com.ctre.phoenix6.configs.MotionMagicConfigs;
+import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -21,23 +26,27 @@ public class TurretIOReal implements TurretIO {
   private final TalonFX turretMotor;
   private final VoltageOut voltageRequest = new VoltageOut(0);
 
+  // MotionMagicVoltage control for position
+  private final MotionMagicVoltage motionMagic = new MotionMagicVoltage(0);
+
   private final StatusSignal<Angle> position;
   private final StatusSignal<Voltage> appliedVolts;
   private final StatusSignal<Current> current;
 
   private final Debouncer connectedDebounce = new Debouncer(0.5, Debouncer.DebounceType.kFalling);
 
-  private final DigitalInput leftLimitSwitch;
-  private final DigitalInput rightLimitSwitch;
+  private final DigitalInput cwLimitSwitch;
+  private final DigitalInput ccwLimitSwitch;
 
   /**
    * Create a Turret IO.
    *
    * @param canId CAN ID for the Kraken X44 (TalonFX)
-   * @param leftLimitDio RoboRIO DIO port for left limit switch (e.g., 3)
-   * @param rightLimitDio RoboRIO DIO port for right limit switch (e.g., 5)
+   * @param cwLimitDio RoboRIO DIO port for clockwise limit switch (e.g., 3)
+   * @param ccwLimitDio RoboRIO DIO port for counter-clockwise limit switch (e.g., 5)
    */
-  public TurretIOReal(int canId, int leftLimitDio, int rightLimitDio) {
+  public TurretIOReal(int canId, int cwLimitDio, int ccwLimitDio) {
+
     turretMotor = new TalonFX(canId);
 
     TalonFXConfiguration config =
@@ -45,7 +54,12 @@ public class TurretIOReal implements TurretIO {
             .withCurrentLimits(
                 new CurrentLimitsConfigs()
                     .withSupplyCurrentLimit(Amps.of(35.0))
-                    .withSupplyCurrentLimitEnable(true));
+                    .withSupplyCurrentLimitEnable(true))
+            .withMotionMagic(
+                new MotionMagicConfigs()
+                    .withMotionMagicAcceleration(RotationsPerSecondPerSecond.of(2.5))
+                    .withMotionMagicJerk(5.0))
+            .withSlot0(new Slot0Configs().withKP(6.0).withKI(0.0).withKD(0.0).withKV(0.0));
 
     tryUntilOk(5, () -> turretMotor.getConfigurator().apply(config, 0.25));
 
@@ -56,8 +70,8 @@ public class TurretIOReal implements TurretIO {
     BaseStatusSignal.setUpdateFrequencyForAll(50.0, position, appliedVolts, current);
     ParentDevice.optimizeBusUtilizationForAll(turretMotor);
 
-    leftLimitSwitch = new DigitalInput(leftLimitDio);
-    rightLimitSwitch = new DigitalInput(rightLimitDio);
+    cwLimitSwitch = new DigitalInput(cwLimitDio);
+    ccwLimitSwitch = new DigitalInput(ccwLimitDio);
   }
 
   @Override
@@ -68,19 +82,24 @@ public class TurretIOReal implements TurretIO {
     inputs.appliedVolts = appliedVolts.getValue();
     inputs.currentAmps = current.getValue();
 
-    inputs.leftLimit = leftLimitSwitch.get();
-    inputs.rightLimit =
-        false; // rightLimitSwitch.get(); // Currently gearing, rightLimit is 10.5 radians from
-    // leftLimit
+    inputs.cwLimit = !cwLimitSwitch.get(); // Switch is normally closed, so invert
+    inputs.ccwLimit = !ccwLimitSwitch.get();
 
-    if (inputs.leftLimit || inputs.rightLimit) {
-      turretMotor.setControl(voltageRequest.withOutput(0.0));
+    // If ccwLimit and applited volts > 0 or cwLimit and appliedVolts < 0, stop motors
+    if ((inputs.ccwLimit && inputs.appliedVolts.gt(Volts.zero()))
+        || (inputs.cwLimit && inputs.appliedVolts.lt(Volts.zero()))) {
+      stop();
     }
   }
 
   @Override
   public void setOpenLoop(double speed) {
     turretMotor.setControl(voltageRequest.withOutput(speed * 12.0));
+  }
+
+  @Override
+  public void setPosition(Angle position) {
+    turretMotor.setControl(motionMagic.withPosition(position));
   }
 
   @Override

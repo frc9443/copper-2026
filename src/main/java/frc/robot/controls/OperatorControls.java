@@ -37,7 +37,7 @@ public class OperatorControls {
     // Default command on the shooter to continuously read joystick axes and throttle
     shooter.setDefaultCommand(
         shooter
-            .resetTurretLeft()
+            .resetTurret()
             .andThen(
                 new RunCommand(
                     () -> {

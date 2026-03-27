@@ -15,14 +15,17 @@ public interface TurretIO {
     public Angle position = Rotations.of(0);
     public Voltage appliedVolts = Volts.of(0);
     public Current currentAmps = Amps.of(0);
-    public boolean leftLimit = false;
-    public boolean rightLimit = false;
+    public boolean cwLimit = false;
+    public boolean ccwLimit = false;
   }
 
   public default void updateInputs(TurretIOInputs inputs) {}
 
   /** Spin turret open-loop. Positive rotates one direction. */
   public default void setOpenLoop(double speed) {}
+
+  /** Set turret position using closed-loop control. */
+  public default void setPosition(Angle position) {}
 
   /** Stop turret motor. */
   public default void stop() {}

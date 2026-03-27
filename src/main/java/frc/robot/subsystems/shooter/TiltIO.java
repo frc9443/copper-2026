@@ -28,6 +28,9 @@ public interface TiltIO {
   /** Run tilt motors open-loop. Positive raises, negative lowers. */
   public default void setOpenLoop(double speed) {}
 
+  /** Set tilt position using closed-loop control. */
+  public default void setPosition(Angle position) {}
+
   /** Stop tilt motors. */
   public default void stop() {}
 }

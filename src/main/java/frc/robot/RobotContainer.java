@@ -38,11 +38,14 @@ import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.SpoolIO;
 import frc.robot.subsystems.intake.SpoolIOSim;
 import frc.robot.subsystems.shooter.FlywheelIO;
+import frc.robot.subsystems.shooter.FlywheelIOReal;
 import frc.robot.subsystems.shooter.FlywheelIOSim;
 import frc.robot.subsystems.shooter.Shooter;
 import frc.robot.subsystems.shooter.TiltIO;
+import frc.robot.subsystems.shooter.TiltIOReal;
 import frc.robot.subsystems.shooter.TiltIOSim;
 import frc.robot.subsystems.shooter.TurretIO;
+import frc.robot.subsystems.shooter.TurretIOReal;
 import frc.robot.subsystems.shooter.TurretIOSim;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
@@ -127,14 +130,11 @@ public class RobotContainer {
                 new FeederIOReal(kFeedFrontCanId, kFeedBackCanId));
 
         // Shooter: tilt (TalonFXS x2), flywheels (TalonFX x2), turret (Kraken X44 TalonFX)
-        // shooter =
-        //     new Shooter(
-        //         new TiltIOReal(
-        //             kTiltLeftCanId, kTiltRightCanId, kTiltUpperLimitDio, kTiltLowerLimitDio),
-        //         new FlywheelIOReal(kFlyOuterCanId, kFlyInnerCanId),
-        //         new TurretIOReal(kTurretCanId, kTurretLeftLimitDio, kTurretRightLimitDio));
-        // TODO: using SIM shooter to avoid further damage.  revert when turret fully fixed
-        shooter = new Shooter(new TiltIOSim(), new FlywheelIOSim(), new TurretIOSim());
+        shooter =
+            new Shooter(
+                new TiltIOReal(kTiltLeftCanId, kTiltRightCanId),
+                new FlywheelIOReal(kFlyOuterCanId, kFlyInnerCanId),
+                new TurretIOReal(kTurretCanId, kTurretCWLimitDio, kTurretCCWLimitDio));
         // vision =
         // new Vision(
         // demoDrive::addVisionMeasurement,
