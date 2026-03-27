@@ -113,13 +113,12 @@ public class RobotContainer {
         // Intake: Kraken belts on CAN 20/21, Vortex spool on CAN 26 (DIO port TBD)
         intake =
             new Intake(
-                new SpoolIOReal(
-                    kSpoolCanId, kSpoolArmCoderCanId),
+                new SpoolIOReal(kSpoolCanId, kSpoolArmCoderCanId),
                 new BeltsIOReal(kOuterBeltCanId, kInnerBeltCanId, kIntakeCanbus));
 
-                // Disabled intake while broken
-                // TODO: revert when fixed!
-                // new SpoolIO() {}, new BeltsIO() {});
+        // Disabled intake while broken
+        // TODO: revert when fixed!
+        // new SpoolIO() {}, new BeltsIO() {});
         // Hopper: drum (Kraken X44), feeders (REV NEO front/back)
         hopper =
             new Hopper(

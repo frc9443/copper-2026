@@ -4,6 +4,7 @@ import static edu.wpi.first.units.Units.*;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.revrobotics.PersistMode;
@@ -51,10 +52,11 @@ public class SpoolIOReal implements SpoolIO {
     motor.configure(
         config, com.revrobotics.ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
+
     armPosition = armCoder.getPosition();
 
-    BaseStatusSignal.setUpdateFrequencyForAll(50.0, armPosition);
-    ParentDevice.optimizeBusUtilizationForAll(armCoder);
+    // BaseStatusSignal.setUpdateFrequencyForAll(50.0, armPosition);
+    // ParentDevice.optimizeBusUtilizationForAll(armCoder);
   }
 
   @Override
