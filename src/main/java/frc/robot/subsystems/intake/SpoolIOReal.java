@@ -15,9 +15,6 @@ import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Voltage;
-import edu.wpi.first.wpilibj.DigitalInput;
 
 /** Real hardware implementation of {@link SpoolIO} using a REV Vortex (SparkFlex) device. */
 public class SpoolIOReal implements SpoolIO {
@@ -35,7 +32,6 @@ public class SpoolIOReal implements SpoolIO {
   private final CANcoder armCoder;
   private final Debouncer connectedDebounce = new Debouncer(0.5, Debouncer.DebounceType.kFalling);
   private final StatusSignal<Angle> armPosition;
-  
 
   /**
    * Create a Spool IO.

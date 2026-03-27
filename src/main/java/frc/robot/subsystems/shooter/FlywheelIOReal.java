@@ -109,9 +109,7 @@ public class FlywheelIOReal implements FlywheelIO {
     innerMotor.setControl(voltageRequest.withOutput(innerSpeed * -4.0));
   }
 
-  /**
-   * Set flywheel velocities using MotionMagicVelocityVoltage (closed-loop velocity control).
-   */
+  /** Set flywheel velocities using MotionMagicVelocityVoltage (closed-loop velocity control). */
   @Override
   public void setVelocity(AngularVelocity outerVelocity, AngularVelocity innerVelocity) {
     outerMotor.setControl(outerVelocityRequest.withVelocity(outerVelocity));

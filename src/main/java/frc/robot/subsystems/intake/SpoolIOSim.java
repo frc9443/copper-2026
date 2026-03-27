@@ -68,7 +68,8 @@ public class SpoolIOSim implements SpoolIO {
     inputs.connected = true;
     inputs.fullyRetracted = fullyRetracted;
     inputs.fullyExtended = fullyExtended;
-    inputs.armPosition = inputs.motorPosition = Rotations.of(spoolSim.getAngularPositionRad() / (2.0 * Math.PI));
+    inputs.armPosition =
+        inputs.motorPosition = Rotations.of(spoolSim.getAngularPositionRad() / (2.0 * Math.PI));
     inputs.appliedVolts = Volts.of(spoolSim.getInputVoltage());
     inputs.currentAmps = Amps.of(Math.abs(spoolSim.getCurrentDrawAmps()));
   }
