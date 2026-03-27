@@ -2,6 +2,10 @@ package frc.robot.subsystems.intake;
 
 import static edu.wpi.first.units.Units.*;
 
+import com.ctre.phoenix6.BaseStatusSignal;
+import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.hardware.CANcoder;
+import com.ctre.phoenix6.hardware.ParentDevice;
 import com.revrobotics.PersistMode;
 import com.revrobotics.REVLibError;
 import com.revrobotics.RelativeEncoder;
@@ -10,6 +14,9 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import edu.wpi.first.math.filter.Debouncer;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DigitalInput;
 
 /** Real hardware implementation of {@link SpoolIO} using a REV Vortex (SparkFlex) device. */
@@ -25,9 +32,10 @@ public class SpoolIOReal implements SpoolIO {
 
   private final SparkMax motor;
   private final RelativeEncoder encoder;
-  private final DigitalInput retractLimitSwitch;
-  private final DigitalInput extendLimitSwitch;
+  private final CANcoder armCoder;
   private final Debouncer connectedDebounce = new Debouncer(0.5, Debouncer.DebounceType.kFalling);
+  private final StatusSignal<Angle> armPosition;
+  
 
   /**
    * Create a Spool IO.
@@ -36,25 +44,29 @@ public class SpoolIOReal implements SpoolIO {
    * @param retractDioPort RoboRIO DIO port for the fully-retracted limit switch
    * @param extendDioPort RoboRIO DIO port for the fully-extended limit switch
    */
-  public SpoolIOReal(int canId, int retractDioPort, int extendDioPort) {
+  public SpoolIOReal(int canId, int armCoderId) {
     motor = new SparkMax(canId, MotorType.kBrushless);
     encoder = motor.getEncoder();
-    retractLimitSwitch = new DigitalInput(retractDioPort);
-    extendLimitSwitch = new DigitalInput(extendDioPort);
+    armCoder = new CANcoder(armCoderId);
 
     var config = new SparkFlexConfig();
     config.idleMode(IdleMode.kBrake);
     config.inverted(false);
     motor.configure(
         config, com.revrobotics.ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+
+    armPosition = armCoder.getPosition();
+
+    BaseStatusSignal.setUpdateFrequencyForAll(50.0, armPosition);
+    ParentDevice.optimizeBusUtilizationForAll(armCoder);
   }
 
   @Override
   public void updateInputs(SpoolIOInputs inputs) {
     inputs.connected = connectedDebounce.calculate(motor.getLastError() == REVLibError.kOk);
-    inputs.fullyRetracted = retractLimitSwitch.get();
-    inputs.fullyExtended = extendLimitSwitch.get();
-    inputs.spoolPosition = Rotations.of(encoder.getPosition());
+
+    inputs.armPosition = armPosition.getValue();
+    inputs.motorPosition = Rotations.of(encoder.getPosition());
     inputs.appliedVolts = Volts.of(motor.getAppliedOutput() * motor.getBusVoltage());
     inputs.currentAmps = Amps.of(motor.getOutputCurrent());
   }

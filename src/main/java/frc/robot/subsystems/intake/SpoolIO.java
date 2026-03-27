@@ -21,7 +21,8 @@ public interface SpoolIO {
     public boolean connected = false;
     public boolean fullyRetracted = false;
     public boolean fullyExtended = false;
-    public Angle spoolPosition = Rotations.of(0);
+    public Angle armPosition = Rotations.of(0);
+    public Angle motorPosition = Rotations.of(0);
     public Voltage appliedVolts = Volts.of(0);
     public Current currentAmps = Amps.of(0);
   }
