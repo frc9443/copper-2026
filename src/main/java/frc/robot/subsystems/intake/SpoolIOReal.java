@@ -45,7 +45,7 @@ public class SpoolIOReal implements SpoolIO {
 
     var config = new SparkFlexConfig();
     config.idleMode(IdleMode.kBrake);
-    config.inverted(false);
+    config.inverted(true);
     motor.configure(
         config, com.revrobotics.ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
