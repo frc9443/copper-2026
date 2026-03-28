@@ -259,8 +259,7 @@ public class Shooter extends SubsystemBase {
    * Returns a Command that moves the tilt all the way up until the upper limit switch is activated.
    */
   public Command resetTiltUp() {
-    return Commands.run(() -> setTiltOpenLoop(0.2),
-    this) // Move up at moderate speed
+    return Commands.run(() -> setTiltOpenLoop(0.2), this) // Move up at moderate speed
         .until(() -> tiltInputs.upperLimit)
         .finallyDo(this::stop);
   }
@@ -270,8 +269,7 @@ public class Shooter extends SubsystemBase {
    * activated.
    */
   public Command resetTiltDown() {
-    return Commands.run(() -> setTiltOpenLoop(-0.2),
-    this) // Move down at moderate speed
+    return Commands.run(() -> setTiltOpenLoop(-0.2), this) // Move down at moderate speed
         .until(() -> tiltInputs.lowerLimit)
         .finallyDo(this::stop);
   }
@@ -284,7 +282,7 @@ public class Shooter extends SubsystemBase {
   public Command resetTurret() {
     // Run turret and tilt resets in parallel
     return Commands.sequence(
-          resetTiltDown(), resetTiltUp(),
-          resetTurretCCW(), resetTurretCW());
+        resetTiltDown(), resetTiltUp(),
+        resetTurretCCW(), resetTurretCW());
   }
 }
