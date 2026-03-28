@@ -125,10 +125,11 @@ public class RobotContainer {
                 new DrumIOSparkMax(), new FeederIOReal(kFeedFrontCanId, kFeedBackCanId));
 
         // Shooter: tilt (TalonFXS x2), flywheels (TalonFX x2), turret (Kraken X44 TalonFX)
-        shooter = new Shooter(
-        new TiltIOReal(kTiltLeftCanId, kTiltRightCanId),
-        new FlywheelIOReal(kFlyOuterCanId, kFlyInnerCanId),
-        new TurretIOReal(kTurretCanId, kTurretCWLimitDio, kTurretCCWLimitDio));
+        shooter =
+            new Shooter(
+                new TiltIOReal(kTiltLeftCanId, kTiltRightCanId),
+                new FlywheelIOReal(kFlyOuterCanId, kFlyInnerCanId),
+                new TurretIOReal(kTurretCanId, kTurretCWLimitDio, kTurretCCWLimitDio));
         // vision =
         // new Vision(
         // demoDrive::addVisionMeasurement,

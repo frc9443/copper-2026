@@ -82,8 +82,8 @@ public class TurretIOReal implements TurretIO {
     inputs.appliedVolts = appliedVolts.getValue();
     inputs.currentAmps = current.getValue();
 
-    inputs.cwLimit = !cwLimitSwitch.get(); // Switch is normally closed, so invert
-    inputs.ccwLimit = !ccwLimitSwitch.get();
+    inputs.cwLimit = cwLimitSwitch.get();
+    inputs.ccwLimit = ccwLimitSwitch.get();
 
     // If ccwLimit and applited volts > 0 or cwLimit and appliedVolts < 0, stop motors
     if ((inputs.ccwLimit && inputs.appliedVolts.gt(Volts.zero()))
