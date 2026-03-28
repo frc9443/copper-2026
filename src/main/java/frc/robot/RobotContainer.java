@@ -32,13 +32,13 @@ import frc.robot.subsystems.hopper.FeederIO;
 import frc.robot.subsystems.hopper.FeederIOReal;
 import frc.robot.subsystems.hopper.FeederIOSim;
 import frc.robot.subsystems.hopper.Hopper;
+import frc.robot.subsystems.intake.ArmIO;
+import frc.robot.subsystems.intake.ArmIOReal;
+import frc.robot.subsystems.intake.ArmIOSim;
 import frc.robot.subsystems.intake.BeltsIO;
 import frc.robot.subsystems.intake.BeltsIOReal;
 import frc.robot.subsystems.intake.BeltsIOSim;
 import frc.robot.subsystems.intake.Intake;
-import frc.robot.subsystems.intake.SpoolIO;
-import frc.robot.subsystems.intake.SpoolIOReal;
-import frc.robot.subsystems.intake.SpoolIOSim;
 import frc.robot.subsystems.shooter.FlywheelIO;
 import frc.robot.subsystems.shooter.FlywheelIOReal;
 import frc.robot.subsystems.shooter.FlywheelIOSim;
@@ -71,7 +71,7 @@ public class RobotContainer {
   private final Intake intake;
   private final Hopper hopper;
   private final Shooter shooter;
-//   private final frc.robot.subsystems.old_shooter.Shooter shooter;
+  //   private final frc.robot.subsystems.old_shooter.Shooter shooter;
 
   // Controls
   private final DriverControls driverControls = new DriverControls();
@@ -120,7 +120,7 @@ public class RobotContainer {
         // Intake: Kraken belts on CAN 20/21, Vortex spool on CAN 26 (DIO port TBD)
         intake =
             new Intake(
-                new SpoolIOReal(kSpoolCanId, kSpoolArmCoderCanId),
+                new ArmIOReal(kSpoolCanId, kSpoolArmCoderCanId),
                 new BeltsIOReal(kOuterBeltCanId, kInnerBeltCanId, kIntakeCanbus));
 
         hopper =
@@ -131,14 +131,15 @@ public class RobotContainer {
         // Shooter: tilt (TalonFXS x2), flywheels (TalonFX x2), turret (Kraken X44 TalonFX)
 
         //////////// NEW SHOOTER //////////////////
-        
+
         var tiltImpl =
-        switch (1) {
-            case 1 -> new OldTiltIOReal(kTiltLeftCanId, kTiltRightCanId, kTurretCWLimitDio, kTurretCCWLimitDio);
-            case 2 -> new TiltIOAlt(kTiltLeftCanId, kTiltRightCanId);
-            case 3 -> new TiltIOAlt2(kTiltLeftCanId, kTiltRightCanId);
-            default -> new TiltIOReal(kTiltLeftCanId, kTiltRightCanId);
-        };
+            switch (1) {
+              case 1 -> new OldTiltIOReal(
+                  kTiltLeftCanId, kTiltRightCanId, kTurretCWLimitDio, kTurretCCWLimitDio);
+              case 2 -> new TiltIOAlt(kTiltLeftCanId, kTiltRightCanId);
+              case 3 -> new TiltIOAlt2(kTiltLeftCanId, kTiltRightCanId);
+              default -> new TiltIOReal(kTiltLeftCanId, kTiltRightCanId);
+            };
 
         shooter =
             new Shooter(
@@ -146,16 +147,16 @@ public class RobotContainer {
                 new FlywheelIOReal(kFlyOuterCanId, kFlyInnerCanId),
                 new TurretIOReal(kTurretCanId, kTurretCWLimitDio, kTurretCCWLimitDio));
 
-
         //////////// OLD SHOOTER ////////////////// (from last event)
-    
+
         // shooter = new frc.robot.subsystems.old_shooter.Shooter(
-        //     new frc.robot.subsystems.old_shooter.TiltIOReal(kTiltLeftCanId, kTiltRightCanId, 4, 5),
+        //     new frc.robot.subsystems.old_shooter.TiltIOReal(kTiltLeftCanId, kTiltRightCanId, 4,
+        // 5),
         //     new frc.robot.subsystems.old_shooter.FlywheelIOReal(kFlyOuterCanId, kFlyInnerCanId),
-        //     new frc.robot.subsystems.old_shooter.TurretIOReal(kTurretCanId, kTurretCWLimitDio, kTurretCCWLimitDio));
+        //     new frc.robot.subsystems.old_shooter.TurretIOReal(kTurretCanId, kTurretCWLimitDio,
+        // kTurretCCWLimitDio));
 
         ////////////////////////////////////////
-
 
         // vision =
         // new Vision(
@@ -178,7 +179,7 @@ public class RobotContainer {
                 drive::addVisionMeasurement,
                 new VisionIOPhotonVisionSim(camera0Name, robotToCamera0, drive::getPose),
                 new VisionIOPhotonVisionSim(camera1Name, robotToCamera1, drive::getPose));
-        intake = new Intake(new SpoolIOSim(), new BeltsIOSim());
+        intake = new Intake(new ArmIOSim(), new BeltsIOSim());
         hopper = new Hopper(new DrumIOSim(), new FeederIOSim());
         shooter = new Shooter(new TiltIOSim(), new FlywheelIOSim(), new TurretIOSim());
         break;
@@ -193,7 +194,7 @@ public class RobotContainer {
                 new ModuleIO() {},
                 new ModuleIO() {});
         vision = new Vision(drive::addVisionMeasurement, new VisionIO() {}, new VisionIO() {});
-        intake = new Intake(new SpoolIO() {}, new BeltsIO() {});
+        intake = new Intake(new ArmIO() {}, new BeltsIO() {});
         hopper = new Hopper(new DrumIO() {}, new FeederIO() {});
         shooter = new Shooter(new TiltIO() {}, new FlywheelIO() {}, new TurretIO() {});
         break;

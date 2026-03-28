@@ -6,8 +6,8 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 
-/** Simulated implementation of {@link SpoolIO} using a DCMotorSim. */
-public class SpoolIOSim implements SpoolIO {
+/** Simulated implementation of {@link ArmIO} using a DCMotorSim. */
+public class ArmIOSim implements ArmIO {
   /** Motor rotations required to fully retract or extend the intake. */
   private static final double RETRACT_ROTATIONS = 20.0;
 
@@ -27,7 +27,7 @@ public class SpoolIOSim implements SpoolIO {
   private boolean fullyRetracted = true; // starts retracted
   private boolean fullyExtended = false;
 
-  public SpoolIOSim() {
+  public ArmIOSim() {
     spoolSim =
         new DCMotorSim(
             LinearSystemId.createDCMotorSystem(SPOOL_MOTOR, SPOOL_MOI, SPOOL_GEAR_RATIO),
@@ -35,7 +35,7 @@ public class SpoolIOSim implements SpoolIO {
   }
 
   @Override
-  public void updateInputs(SpoolIOInputs inputs) {
+  public void updateInputs(ArmIOInputs inputs) {
     double dtSeconds = 0.02;
 
     if (retracting && !fullyRetracted) {

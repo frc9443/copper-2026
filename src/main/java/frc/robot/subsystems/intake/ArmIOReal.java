@@ -14,14 +14,14 @@ import com.revrobotics.spark.config.SparkFlexConfig;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.units.measure.Angle;
 
-/** Real hardware implementation of {@link SpoolIO} using a REV Vortex (SparkFlex) device. */
-public class SpoolIOReal implements SpoolIO {
-  /** Voltage applied to wind the spool in during retraction. */
+/** Real hardware implementation of {@link ArmIO} using a REV Vortex (SparkFlex) device. */
+public class ArmIOReal implements ArmIO {
+  /** Voltage applied to wind the arm in during retraction. */
   private static final double RETRACT_VOLTS = 6.0;
 
   /**
-   * Voltage applied to slowly unspool during extension. Should be slightly less than the voltage
-   * the spring would produce if unresisted, determined experimentally.
+   * Voltage applied to slowly extend during extension. Should be slightly less than the voltage the
+   * spring would produce if unresisted, determined experimentally.
    */
   private static final double EXTEND_VOLTS = 3.0;
 
@@ -32,13 +32,12 @@ public class SpoolIOReal implements SpoolIO {
   private final StatusSignal<Angle> armPosition;
 
   /**
-   * Create a Spool IO.
+   * Create an Arm IO.
    *
-   * @param canId CAN ID for the SparkFlex controlling the spool
-   * @param retractDioPort RoboRIO DIO port for the fully-retracted limit switch
-   * @param extendDioPort RoboRIO DIO port for the fully-extended limit switch
+   * @param canId CAN ID for the SparkFlex controlling the arm
+   * @param armCoderId CANcoder ID for the arm position
    */
-  public SpoolIOReal(int canId, int armCoderId) {
+  public ArmIOReal(int canId, int armCoderId) {
     motor = new SparkMax(canId, MotorType.kBrushless);
     encoder = motor.getEncoder();
     armCoder = new CANcoder(armCoderId);
@@ -56,7 +55,7 @@ public class SpoolIOReal implements SpoolIO {
   }
 
   @Override
-  public void updateInputs(SpoolIOInputs inputs) {
+  public void updateInputs(ArmIOInputs inputs) {
     inputs.connected = connectedDebounce.calculate(motor.getLastError() == REVLibError.kOk);
 
     inputs.armPosition = armCoder.getPosition(true).getValue();

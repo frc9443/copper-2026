@@ -8,11 +8,11 @@ import org.junit.jupiter.api.Test;
 public class IntakeTest {
   @Test
   public void testIngestPreventedWhenRetracted() {
-    SpoolIOSim spoolSim = new SpoolIOSim();
+    ArmIOSim spoolSim = new ArmIOSim();
     BeltsIOSim beltsSim = new BeltsIOSim();
     Intake intake = new Intake(spoolSim, beltsSim);
 
-    // SpoolIOSim starts fully retracted
+    // ArmIOSim starts fully retracted
     intake.periodic();
     assertFalse(intake.isExtended(), "Intake should start retracted in sim");
 
@@ -25,7 +25,7 @@ public class IntakeTest {
 
   @Test
   public void testIngestAllowedWhenExtended() {
-    SpoolIOSim spoolSim = new SpoolIOSim();
+    ArmIOSim spoolSim = new ArmIOSim();
     BeltsIOSim beltsSim = new BeltsIOSim();
     Intake intake = new Intake(spoolSim, beltsSim);
 

@@ -7,11 +7,11 @@ import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
-/** Intake subsystem controlling retract spool and ingest belts. */
+/** Intake subsystem controlling retract arm and ingest belts. */
 public class Intake extends SubsystemBase {
-  private final SpoolIO spoolIO;
+  private final ArmIO armIO;
   private final BeltsIO beltsIO;
-  private final SpoolIOInputsAutoLogged spoolInputs = new SpoolIOInputsAutoLogged();
+  private final ArmIOInputsAutoLogged armInputs = new ArmIOInputsAutoLogged();
   private final BeltsIOInputsAutoLogged beltsInputs = new BeltsIOInputsAutoLogged();
 
   // Tunable number for ingest speed
@@ -19,41 +19,41 @@ public class Intake extends SubsystemBase {
       new LoggedTunableNumber(
           "Intake/IngestSpeed", frc.robot.Constants.IntakeConstants.kIngestDefaultSpeed);
 
-  public Intake(SpoolIO spoolIO, BeltsIO beltsIO) {
-    this.spoolIO = spoolIO;
+  public Intake(ArmIO armIO, BeltsIO beltsIO) {
+    this.armIO = armIO;
     this.beltsIO = beltsIO;
   }
 
   @Override
   public void periodic() {
-    spoolIO.updateInputs(spoolInputs);
+    armIO.updateInputs(armInputs);
     beltsIO.updateInputs(beltsInputs);
-    Logger.processInputs("Intake/Spool", spoolInputs);
+    Logger.processInputs("Intake/Arm", armInputs);
     Logger.processInputs("Intake/Belts", beltsInputs);
   }
 
   /** Returns true when the intake is fully extended (confirmed by the extended limit switch). */
   @AutoLogOutput
   public boolean isExtended() {
-    return spoolInputs.fullyExtended;
+    return armInputs.fullyExtended;
   }
 
   @AutoLogOutput
   public boolean isRetracted() {
-    return spoolInputs.fullyRetracted;
+    return armInputs.fullyRetracted;
   }
 
-  /** Command the spool to extend by actively unspooling at a controlled rate. */
+  /** Command the arm to extend by actively moving at a controlled rate. */
   public Command extend() {
     return Commands.run(
             () -> {
-              spoolIO.extend();
+              armIO.extend();
             },
             this)
-        .until(() -> spoolInputs.fullyExtended)
+        .until(() -> armInputs.fullyExtended)
         .finallyDo(
             () -> {
-              spoolIO.stop();
+              armIO.stop();
             });
   }
 
@@ -62,14 +62,14 @@ public class Intake extends SubsystemBase {
     // Stop belts before retracting for safety
     return Commands.runOnce(() -> beltsIO.stop(), this)
         .andThen(
-            Commands.run(() -> spoolIO.retract(), this)
-                .until(() -> spoolInputs.fullyRetracted)
-                .finallyDo(() -> spoolIO.stop()));
+            Commands.run(() -> armIO.retract(), this)
+                .until(() -> armInputs.fullyRetracted)
+                .finallyDo(() -> armIO.stop()));
   }
 
   /** Run the ingest belts at independent speeds. Will not run if the intake is fully retracted. */
   public void ingest(double outerSpeed, double innerSpeed) {
-    if (spoolInputs.fullyRetracted) {
+    if (armInputs.fullyRetracted) {
       beltsIO.stop();
     } else {
       beltsIO.setOpenLoop(outerSpeed, innerSpeed);
@@ -94,7 +94,7 @@ public class Intake extends SubsystemBase {
   /** Stop belts and halt any active spool movement, holding position in brake mode. */
   public void stop() {
     beltsIO.stop();
-    spoolIO.stop();
+    armIO.stop();
   }
 
   /** Expose the current tunable ingest speed for logging/tests */

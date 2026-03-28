@@ -14,10 +14,10 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
 import org.littletonrobotics.junction.AutoLog;
 
-/** IO interface for the intake retract spool (driven by a single motor). */
-public interface SpoolIO {
+/** IO interface for the intake arm (driven by a single motor). */
+public interface ArmIO {
   @AutoLog
-  public static class SpoolIOInputs {
+  public static class ArmIOInputs {
     public boolean connected = false;
     public boolean fullyRetracted = false;
     public boolean fullyExtended = false;
@@ -28,20 +28,19 @@ public interface SpoolIO {
   }
 
   /** Update the set of loggable inputs. */
-  public default void updateInputs(SpoolIOInputs inputs) {}
+  public default void updateInputs(ArmIOInputs inputs) {}
 
   /**
-   * Extend the intake by actively unspooling the motor at a controlled rate until the fully-
-   * extended limit switch activates.
+   * Extend the intake by actively moving the arm at a controlled rate until the fully- extended
+   * limit switch activates.
    */
   public default void extend() {}
 
   /**
-   * Retract the intake by running the motor inward until the fully-retracted limit switch
-   * activates.
+   * Retract the intake by running the arm inward until the fully-retracted limit switch activates.
    */
   public default void retract() {}
 
-  /** Stop any active spool movement and hold position (brake mode). */
+  /** Stop any active arm movement and hold position (brake mode). */
   public default void stop() {}
 }
