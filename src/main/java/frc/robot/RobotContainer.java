@@ -42,8 +42,11 @@ import frc.robot.subsystems.intake.SpoolIOSim;
 import frc.robot.subsystems.shooter.FlywheelIO;
 import frc.robot.subsystems.shooter.FlywheelIOReal;
 import frc.robot.subsystems.shooter.FlywheelIOSim;
+import frc.robot.subsystems.shooter.OldTiltIOReal;
 import frc.robot.subsystems.shooter.Shooter;
 import frc.robot.subsystems.shooter.TiltIO;
+import frc.robot.subsystems.shooter.TiltIOAlt;
+import frc.robot.subsystems.shooter.TiltIOAlt2;
 import frc.robot.subsystems.shooter.TiltIOReal;
 import frc.robot.subsystems.shooter.TiltIOSim;
 import frc.robot.subsystems.shooter.TurretIO;
@@ -68,6 +71,7 @@ public class RobotContainer {
   private final Intake intake;
   private final Hopper hopper;
   private final Shooter shooter;
+//   private final frc.robot.subsystems.old_shooter.Shooter shooter;
 
   // Controls
   private final DriverControls driverControls = new DriverControls();
@@ -125,11 +129,34 @@ public class RobotContainer {
                 new DrumIOSparkMax(), new FeederIOReal(kFeedFrontCanId, kFeedBackCanId));
 
         // Shooter: tilt (TalonFXS x2), flywheels (TalonFX x2), turret (Kraken X44 TalonFX)
+
+        //////////// NEW SHOOTER //////////////////
+        
+        var tiltImpl =
+        switch (1) {
+            case 1 -> new OldTiltIOReal(kTiltLeftCanId, kTiltRightCanId, kTurretCWLimitDio, kTurretCCWLimitDio);
+            case 2 -> new TiltIOAlt(kTiltLeftCanId, kTiltRightCanId);
+            case 3 -> new TiltIOAlt2(kTiltLeftCanId, kTiltRightCanId);
+            default -> new TiltIOReal(kTiltLeftCanId, kTiltRightCanId);
+        };
+
         shooter =
             new Shooter(
-                new TiltIOReal(kTiltLeftCanId, kTiltRightCanId),
+                tiltImpl,
                 new FlywheelIOReal(kFlyOuterCanId, kFlyInnerCanId),
                 new TurretIOReal(kTurretCanId, kTurretCWLimitDio, kTurretCCWLimitDio));
+
+
+        //////////// OLD SHOOTER ////////////////// (from last event)
+    
+        // shooter = new frc.robot.subsystems.old_shooter.Shooter(
+        //     new frc.robot.subsystems.old_shooter.TiltIOReal(kTiltLeftCanId, kTiltRightCanId, 4, 5),
+        //     new frc.robot.subsystems.old_shooter.FlywheelIOReal(kFlyOuterCanId, kFlyInnerCanId),
+        //     new frc.robot.subsystems.old_shooter.TurretIOReal(kTurretCanId, kTurretCWLimitDio, kTurretCCWLimitDio));
+
+        ////////////////////////////////////////
+
+
         // vision =
         // new Vision(
         // demoDrive::addVisionMeasurement,
