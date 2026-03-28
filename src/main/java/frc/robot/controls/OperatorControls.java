@@ -58,7 +58,7 @@ public class OperatorControls {
                       // Invert Y if necessary (positive should raise by convention)
                       shooter.setTiltOpenLoop(-turretY / 3.0);
                     },
-                    shooter)));
+                    shooter));
 
     hopper.setDefaultCommand(Commands.runOnce(() -> hopper.stop(), hopper));
     // Button 1: while held, run feeder/drum toward shooter. Stop on release.
