@@ -80,18 +80,18 @@ public class TiltIOReal implements TiltIO {
             .withSlot0(new Slot0Configs().withKP(6.0).withKI(0.0).withKD(0.0).withKV(0.0));
 
     // Enable hardware limit switches on left TalonFXS (Gadgeteer port)
-    config.HardwareLimitSwitch.ForwardLimitEnable = true;
-    config.HardwareLimitSwitch.ReverseLimitEnable = true;
+    // config.HardwareLimitSwitch.ForwardLimitEnable = true;
+    // config.HardwareLimitSwitch.ReverseLimitEnable = true;
 
     config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
     tryUntilOk(5, () -> leftMotor.getConfigurator().apply(config, 0.25));
 
-    config.withHardwareLimitSwitch(
-        new HardwareLimitSwitchConfigs()
-            .withForwardLimitEnable(true)
-            .withForwardLimitRemoteTalonFX(leftMotor)
-            .withReverseLimitEnable(true)
-            .withReverseLimitRemoteTalonFX(leftMotor));
+    // config.withHardwareLimitSwitch(
+    //     new HardwareLimitSwitchConfigs()
+    //         .withForwardLimitEnable(true)
+    //         .withForwardLimitRemoteTalonFX(leftMotor)
+    //         .withReverseLimitEnable(true)
+    //         .withReverseLimitRemoteTalonFX(leftMotor));
     config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
     tryUntilOk(5, () -> rightMotor.getConfigurator().apply(config, 0.25));
 

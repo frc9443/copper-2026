@@ -27,8 +27,10 @@ public class DrumIOSparkMax implements DrumIO {
   private static final LoggedTunableNumber kDrumMaxRps =
       new LoggedTunableNumber("Hopper/DrumMaxRps", 6.0);
   private static final LoggedTunableNumber kDrumP = new LoggedTunableNumber("Hopper/DrumVelP", 6.0);
-  private static final LoggedTunableNumber kDrumI = new LoggedTunableNumber("Hopper/DrumVelI", 0.35);
-  private static final LoggedTunableNumber kDrumD = new LoggedTunableNumber("Hopper/DrumVelD", 0.12);
+  private static final LoggedTunableNumber kDrumI =
+      new LoggedTunableNumber("Hopper/DrumVelI", 0.35);
+  private static final LoggedTunableNumber kDrumD =
+      new LoggedTunableNumber("Hopper/DrumVelD", 0.12);
 
   private final PIDController velController =
       new PIDController(kDrumP.get(), kDrumI.get(), kDrumD.get());
