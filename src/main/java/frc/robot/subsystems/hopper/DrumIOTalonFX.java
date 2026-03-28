@@ -63,7 +63,7 @@ public class DrumIOTalonFX implements DrumIO {
                     .withMotionMagicAcceleration(
                         RotationsPerSecondPerSecond.of(2.5 * kDrumGearRatio.get()))
                     .withMotionMagicJerk(5.0))
-            .withSlot0(new Slot0Configs().withKP(6.0).withKI(0.0).withKD(0.0).withKV(0.0));
+            .withSlot0(new Slot0Configs().withKP(8.0).withKI(0.35).withKD(0.0).withKV(0.0));
     tryUntilOk(5, () -> drumMotor.getConfigurator().apply(talonCfg, 0.25));
 
     drumVelocity = drumMotor.getVelocity();

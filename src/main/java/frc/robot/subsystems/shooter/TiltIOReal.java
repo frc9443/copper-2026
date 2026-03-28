@@ -93,7 +93,6 @@ public class TiltIOReal implements TiltIO {
             .withReverseLimitEnable(true)
             .withReverseLimitRemoteTalonFX(leftMotor));
     config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
-    config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
     tryUntilOk(5, () -> rightMotor.getConfigurator().apply(config, 0.25));
 
     voltageRequest =
@@ -148,13 +147,13 @@ public class TiltIOReal implements TiltIO {
   @Override
   public void setOpenLoop(double speed) {
     leftMotor.setControl(voltageRequest.withOutput(speed * 12.0));
-    // rightMotor.setControl(voltageRequest.withOutput(speed * 12.0));
+    rightMotor.setControl(voltageRequest.withOutput(speed * 12.0));
   }
 
   @Override
   public void setPosition(Angle position) {
     leftMotor.setControl(leftPosControl.withPosition(position));
-    // rightMotor.setControl(rightPosControl.withPosition(position));
+    rightMotor.setControl(rightPosControl.withPosition(position));
   }
 
   @Override

@@ -164,6 +164,7 @@ public class Shooter extends SubsystemBase {
 
   /** Run tilt motors open-loop (positive raises). */
   public void setTiltOpenLoop(double speed) {
+    tiltTargetNorm = null; // Cancel PID if open-loop
     // Prevent movement into a limit
     if (speed > 0 && tiltInputs.upperLimit) {
       tiltIO.stop();
@@ -174,11 +175,11 @@ public class Shooter extends SubsystemBase {
       return;
     }
     tiltIO.setOpenLoop(speed);
-    tiltTargetNorm = null; // Cancel PID if open-loop
   }
 
   /** Spin turret open-loop (positive is clockwise direction). Respects turret limit switches. */
   public void setTurretOpenLoop(double speed) {
+    turretTargetNorm = null; // Cancel PID if open-loop
     if (speed > 0 && turretInputs.cwLimit) {
       turretIO.stop();
       return;
@@ -188,7 +189,6 @@ public class Shooter extends SubsystemBase {
       return;
     }
     turretIO.setOpenLoop(speed);
-    turretTargetNorm = null; // Cancel PID if open-loop
   }
 
   /** Run flywheels open-loop. */
