@@ -36,9 +36,9 @@ public class OperatorControls {
   public void configureBindings(Shooter shooter, Hopper hopper) {
     // Default command on the shooter to continuously read joystick axes and throttle
     shooter.setDefaultCommand(
-        shooter
-            .resetTurret()
-            .andThen(
+        // shooter
+            // .resetTurret()
+            // .andThen(
                 new RunCommand(
                     () -> {
                       // Slider/throttle on joystick typically ranges -1..1; map to 0..1
